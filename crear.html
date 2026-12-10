@@ -474,6 +474,17 @@
         letter-spacing: 0.24em;
         font-size: 1.5cqw;
       }
+      .shop[data-sign="off"] .sign {
+        opacity: 0;
+      }
+      .shop[data-sign="lit"] .sign {
+        animation: aviso 0.9s cubic-bezier(0.3, 1.45, 0.5, 1) 0.35s both;
+      }
+      @keyframes aviso {
+        from {
+          opacity: 0;
+        }
+      }
       .shop[data-sign="dim"] .sign {
         opacity: 0.5;
       }
@@ -950,6 +961,109 @@
           transform: none;
         }
       }
+
+      /* Pantalla 9: las siete carpetas. La primera va por la mitad; las demás, con candado. */
+      .folders {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .folders .f,
+      .folders .f button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 14px;
+        text-align: left;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .folders .f.now {
+        grid-column: 1 / -1;
+        align-items: flex-start;
+        border-color: var(--mint);
+        background: rgba(94, 211, 155, 0.12);
+      }
+      .folders .f.locked {
+        padding: 0;
+        border: 0;
+        background: none;
+      }
+      .folders .f button {
+        cursor: pointer;
+        transition: background 0.2s, border-color 0.2s;
+      }
+      .folders .f button:hover {
+        background: rgba(233, 196, 106, 0.08);
+        border-color: rgba(233, 196, 106, 0.45);
+      }
+      .fic {
+        position: relative;
+        flex: none;
+        display: grid;
+        place-items: end start;
+        width: 46px;
+        height: 36px;
+        padding: 3px 6px;
+        border-radius: 4px 9px 9px 9px;
+        font-weight: 800;
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.55);
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px dashed rgba(255, 255, 255, 0.25);
+      }
+      .f.now .fic {
+        color: var(--deeper);
+        background: linear-gradient(180deg, #c6f7d6, #8fe6b0);
+        border: 0;
+      }
+      .lk {
+        position: absolute;
+        right: -8px;
+        top: -8px;
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: linear-gradient(140deg, #f6e3a7, #d9ae55);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      }
+      .lk svg {
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: #2a1d05;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .folders b {
+        display: block;
+        font-size: 15.5px;
+      }
+      .folders .did {
+        display: block;
+        font-size: 14px;
+        color: var(--mint);
+      }
+      .folders .lkt {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--gold);
+      }
+      @media (max-width: 860px) {
+        .folders {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
   <body>
@@ -968,7 +1082,7 @@
             <img class="layer" data-l="1" src="s-piso.webp" alt="" />
             <img class="layer" data-l="2" src="s-estructura.webp" alt="" />
             <img class="layer" data-l="3" src="s-fachada.webp" alt="" />
-            <img class="layer" data-l="0" src="s-aviso.webp" alt="" />
+            <img class="layer" data-l="4" src="s-aviso.webp" alt="" />
             <img class="lit" src="s-final.webp" alt="" />
             <span class="sign"><b id="sign-name">Tu empresa</b><i>S.A.S.</i></span>
           </div>
@@ -1011,7 +1125,9 @@
           { key: "lista", name: "Tu S.A.S. Lista", price: "$290.000", rec: true, has: ["Todo el trámite, de la mano", "Estatutos listos para firmar", "Cámara de Comercio, RUT y cuenta del banco", "Lista para facturar"] },
           { key: "asesoria", name: "Tu S.A.S. + Asesoría Contable", price: "$390.000", rec: false, has: ["Todo lo de Tu S.A.S. Lista", "45 minutos al mes con tu contador", "Tus dudas de impuestos y facturas resueltas", "Un plan claro para el mes que viene"] },
         ];
-        const ROUTE = ["Nos mandas tus documentos", "Preparamos los estatutos", "Firmas y radicamos en la Cámara", "Sacamos el RUT y abrimos la cuenta", "Tu empresa lista para facturar"];
+        // Las siete carpetas del trámite, las mismas de la plataforma.
+        const FOLDERS = ["Conocernos", "Tus documentos", "Los estatutos", "La firma", "El registro", "Lista para vender", "Si vas a contratar"];
+        const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg>';
 
         const d = { company: "", checked: false, who: null, sells: null, city: "", first: "", plan: "lista" };
         let step = "name";
@@ -1034,10 +1150,11 @@
 
         // ── El local: cuántas capas lleva y qué tiene de la persona ──
         function paint() {
-          const level = { name: 0, search: 0, result: 0, who: 1, sells: 2, city: 3, you: 3, route: 3, paid: 3 }[step] ?? 0;
+          // El aviso con el nombre es lo último: cae cuando ya contó todo.
+          const level = { name: 0, search: 0, result: 0, who: 1, sells: 2, city: 3, you: 3, route: 4, paid: 4 }[step] ?? 0;
           document.querySelectorAll(".shop .layer").forEach((img) => {
             const l = Number(img.dataset.l);
-            const on = l === 0 || l <= level;
+            const on = l <= level;
             if (on && !img.classList.contains("on")) {
               img.classList.add("on");
             }
@@ -1049,8 +1166,7 @@
           const name = d.company.trim() || "Tu empresa";
           $("sign-name").textContent = name;
           $("sign-name").parentElement.style.setProperty("--len", Math.max(name.length, 8));
-          $("shop").dataset.sign =
-            step === "name" ? "dim" : step === "search" ? "blink" : step === "result" && d.taken ? "dim" : "lit";
+          $("shop").dataset.sign = level >= 4 ? "lit" : "off";
           // La pizarra: lo que vende y con quién.
           const sells = d.sells && SELLS[d.sells];
           if (sells) {
@@ -1060,7 +1176,7 @@
           $("placa-city").textContent = d.city || "";
           $("placa").classList.toggle("on", Boolean(d.city) && level >= 3);
           $("stamp").textContent =
-            { name: "Así se vería tu letrero", who: "En obra: el piso", sells: "En obra: la estructura", city: "En obra: la fachada", you: "Lista para abrir", route: "Lista, con las luces apagadas", paid: "¡Abierta!" }[step] ?? "";
+            { name: "Tu local, en boceto", who: "En obra: el piso", sells: "En obra: la estructura", city: "En obra: la fachada", you: "Falta el aviso con tu nombre", route: "Lista, con las luces apagadas", paid: "¡Abierta!" }[step] ?? "";
           $("lot").classList.toggle("noche", step === "route");
           $("lot").classList.toggle("luces", step === "paid");
         }
@@ -1160,7 +1276,7 @@
                 ${d.checked ? "" : `<label class="fld">El nombre de la empresa<input id="i-co" maxlength="34" autocomplete="off" value="${esc(d.company)}" /></label>`}
                 <label class="fld">Tu nombre<input id="i-first" maxlength="30" autocomplete="given-name" value="${esc(d.first)}" /></label>
                 <p class="err" id="err"></p>
-                <button class="btn" type="submit">Ver mi ruta</button></form>`;
+                <button class="btn" type="submit">Ver mis carpetas</button></form>`;
             $("i-co")?.addEventListener("input", (e) => {
               d.company = e.target.value;
               paint();
@@ -1178,13 +1294,14 @@
           } else if (s === "route") {
             const first = d.first.split(/\s+/)[0];
             a.innerHTML = `<h2 tabindex="-1" id="ask-h">${esc(first)}, así va ${esc(d.company.trim())} S.A.S.</h2>
-              <ol class="route">
-                <li data-s="done"><i aria-hidden="true">✓</i>${d.checked ? "Revisamos tu nombre" : "Escogiste el nombre"}</li>
-                <li data-s="done"><i aria-hidden="true">✓</i>Nos contaste tu empresa</li>
-                ${ROUTE.map((t, i) => (i === 0 ? `<li data-s="next"><i aria-hidden="true">3</i>${t}</li>` : `<li data-s="fog"><button type="button" data-fog><i aria-hidden="true">${i + 3}</i>${t}</button></li>`)).join("")}
+              <p class="lead">Todo el trámite cabe en siete carpetas. La primera ya va por la mitad.</p>
+              <ol class="folders">
+                <li class="f now"><span class="fic" aria-hidden="true">1</span><span><b>${FOLDERS[0]}</b>
+                  <span class="did">✓ ${d.checked ? "Revisamos tu nombre" : "Escogiste el nombre"}</span><span class="did">✓ Nos contaste tu empresa</span></span></li>
+                ${FOLDERS.slice(1).map((t, i) => `<li class="f locked"><button type="button" data-lock><span class="fic" aria-hidden="true">${i + 2}<span class="lk">${LOCK}</span></span><span><b>${t}</b><span class="lkt">Se desbloquea con tu plan</span></span></button></li>`).join("")}
               </ol>
               <button type="button" class="btn" id="open">Seguir con ${esc(d.company.trim())}</button>`;
-            a.querySelectorAll("[data-fog]").forEach((b) => b.addEventListener("click", openMuro));
+            a.querySelectorAll("[data-lock]").forEach((b) => b.addEventListener("click", openMuro));
             $("open").addEventListener("click", openMuro);
             // A los dos segundos, con el local listo pero apagado, salen los planes.
             setTimeout(() => step === "route" && !$("muro").open && $("bar-muro").hidden && openMuro(), still ? 600 : 2600);
@@ -1244,7 +1361,7 @@
             <p class="err" id="m-err"></p>
             <p class="fine">Pagas por PSE, con tarjeta o con Nequi.</p>
             <button type="button" class="pay" id="m-pay">Pagar y seguir</button>
-            <button type="button" class="later" id="m-later">Guardar mi ruta y decidir después</button>`;
+            <button type="button" class="later" id="m-later">Guardar mis carpetas y decidir después</button>`;
           $("muro-in").querySelectorAll("[data-p]").forEach((b) =>
             b.addEventListener("click", () => {
               d.plan = b.dataset.p;
@@ -1255,7 +1372,7 @@
           $("m-later").addEventListener("click", () => {
             const mail = $("m-mail").value.trim();
             $("muro").close();
-            toast(`Listo. Te mandamos tu ruta a <b>${esc(mail || DEMO_EMAIL)}</b> para que sigas cuando quieras.`, 4200);
+            toast(`Listo. Te mandamos tus carpetas a <b>${esc(mail || DEMO_EMAIL)}</b> para que sigas cuando quieras.`, 4200);
           });
           $("m-pay").addEventListener("click", pay);
           if (!$("muro").open) $("muro").showModal();

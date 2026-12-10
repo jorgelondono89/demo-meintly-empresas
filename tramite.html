@@ -6801,7 +6801,8 @@
         const s = m - 1;
         const zero = m === 0;
         const delivered = m === 8;
-        paintShop(zero ? 0 : delivered ? 5 : LEVEL[s]);
+        // Quien viene de crear su empresa ya vio su local completo: aquí sigue igual (apagado o abierto).
+        paintShop(Math.max(zero ? 0 : delivered ? 5 : LEVEL[s], shopFloor()));
         $("hero").classList.toggle("armando", !zero && !delivered);
         $("hero").classList.toggle("fiesta", delivered);
         window.celebrate?.(delivered);
@@ -7817,6 +7818,9 @@
       let plan = "lista";
       let paid = false;
       const isLocked = () => Boolean(client) && !paid && client.s < 7;
+      // El local mínimo que se muestra: el que dejó crear.html (4 completo y apagado, 5 abierto).
+      let fromCrear = false;
+      const shopFloor = () => (fromCrear ? (paid ? 5 : 4) : 0);
       function muroPlans() {
         $("muro-in").innerHTML = `<button type="button" class="x muro-x" id="muro-x" aria-label="Cerrar">✕</button>
           <p class="muro-k">Tu espacio está listo</p>
@@ -8184,6 +8188,7 @@
           } catch {}
           P = { ...EXAMPLE, first: nueva.first || "Laura", company: nueva.company || "Tu empresa", partner: "", rep: "me", sells: nueva.sells || "food", city: nueva.city || "Bogotá", email: DEMO_EMAIL };
           applyProfile();
+          fromCrear = true;
           paid = q.has("pagado");
           client = paid ? { s: 1, k: 0 } : { s: 0, k: 2 };
           picked = null;
