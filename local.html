@@ -1650,9 +1650,18 @@
       .scene {
         inset: 0 !important;
       }
-      /* Sin la cuadrícula del fondo: solo el local. */
+      /* Sin cuadro detrás: solo el local, sobre el fondo de la página. */
+      html,
+      body,
+      .app,
       .sim {
-        background: var(--night) !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+      .sky,
+      .sun {
+        display: none !important;
       }
       .box {
         width: min(100%, 100vh) !important;
