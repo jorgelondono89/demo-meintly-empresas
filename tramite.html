@@ -6314,9 +6314,9 @@
             <div class="scene">
           
           <div class="shop" data-shop>
-            <img class="borde" src="s-borde.webp?v=4" srcset="s-borde-512.webp?v=4 512w, s-borde-768.webp?v=4 768w, s-borde.webp?v=4 1024w" sizes="184px" width="1024" height="1024" alt="" draggable="false" fetchpriority="high" />
-            <img class="ghost g1" src="l-edificio-menta.webp" srcset="l-edificio-menta-512.webp?v=4 512w, l-edificio-menta-768.webp?v=4 768w, l-edificio-menta.webp?v=4 1024w" sizes="184px" width="1024" height="1024" alt="" draggable="false" fetchpriority="high" />
-            <img class="ghost g2" src="l-matas-menta.webp" srcset="l-matas-menta-512.webp?v=4 512w, l-matas-menta-768.webp?v=4 768w, l-matas-menta.webp?v=4 1024w" sizes="184px" width="1024" height="1024" alt="" draggable="false" />
+            <img class="borde" src="s-borde.webp?" srcset="s-borde-512.webp? 512w, s-borde-768.webp? 768w, s-borde.webp? 1024w" sizes="184px" width="1024" height="1024" alt="" draggable="false" fetchpriority="high" />
+            <img class="ghost g1" src="l-edificio-menta.webp" srcset="l-edificio-menta-512.webp? 512w, l-edificio-menta-768.webp? 768w, l-edificio-menta.webp? 1024w" sizes="184px" width="1024" height="1024" alt="" draggable="false" fetchpriority="high" />
+            <img class="ghost g2" src="l-matas-menta.webp" srcset="l-matas-menta-512.webp? 512w, l-matas-menta-768.webp? 768w, l-matas-menta.webp? 1024w" sizes="184px" width="1024" height="1024" alt="" draggable="false" />
           </div>
         </div>
               <div><small>Hola, <span id="app-hi"></span></small><b><span class="nm"></span> S.A.S.</b></div>
@@ -6528,7 +6528,7 @@
           <p class="su-err" id="li-err" role="alert"></p>
           <button type="submit" class="btn" id="li-go">Entrar</button>
           <button type="button" class="li-link" id="li-forgot">¿Olvidaste tu contraseña?</button>
-          <p class="su-small">¿Todavía no tienes tu empresa? <a href="tramite.html?v=1818" id="li-new">Créala aquí</a></p>
+          <p class="su-small">¿Todavía no tienes tu empresa? <a href="tramite.html?v=181910&" id="li-new">Créala aquí</a></p>
         </form>
       </div>
     </dialog>
@@ -6756,7 +6756,7 @@
 
       // El local.
       const shop = document.querySelector("[data-shop]");
-      const srcs = (n) => `src="${n}.webp?v=4" srcset="${n}-512.webp?v=4 512w, ${n}-768.webp?v=4 768w, ${n}.webp?v=4 1024w" sizes="184px" width="1024" height="1024" decoding="async"`;
+      const srcs = (n) => `src="${n}.webp?" srcset="${n}-512.webp? 512w, ${n}-768.webp? 768w, ${n}.webp? 1024w" sizes="184px" width="1024" height="1024" decoding="async"`;
       shop.insertAdjacentHTML(
         "beforeend",
         '<div class="solid">' +
@@ -7738,7 +7738,7 @@
             if (!x.isIntersecting) return;
             io.disconnect();
             const t = document.createElement("script");
-            t.src = "galaxy.js?v=1";
+            t.src = "galaxy.js?";
             document.body.appendChild(t);
           },
           { rootMargin: "150% 0px" },
