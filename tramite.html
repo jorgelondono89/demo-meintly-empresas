@@ -5998,6 +5998,77 @@
       html[data-modo="claro"] .tema-ops [aria-checked="true"] i {
         outline-color: #1a7c52;
       }
+
+      /* Ingresar */
+      .login .li-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .login h2 {
+        color: #fff;
+      }
+      .li-row {
+        display: flex;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .li-row input {
+        flex: 1;
+        min-width: 0;
+      }
+      .li-eye {
+        min-width: 64px;
+        border-radius: 12px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        cursor: pointer;
+      }
+      .li-link {
+        align-self: center;
+        padding: 4px 8px;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--mint);
+        background: none;
+        border: 0;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+      }
+      .login .su-small {
+        text-align: center;
+      }
+      .login .su-small a {
+        color: var(--mint);
+        font-weight: 700;
+      }
+      .login .btn {
+        min-height: 52px;
+      }
+      .login.mal .li-form {
+        animation: li-mal 0.4s ease;
+      }
+      @keyframes li-mal {
+        20%,
+        60% {
+          translate: -8px 0;
+        }
+        40%,
+        80% {
+          translate: 8px 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .login.mal .li-form {
+          animation: none;
+        }
+      }
     </style>
   </head>
   <body>
@@ -6255,6 +6326,25 @@
     </div>
 
     
+    
+    <dialog class="dlg signup first login" id="login" aria-labelledby="li-h">
+      <div class="su">
+        <div class="su-brand" id="li-brand" aria-label="Meintly Empresas"></div>
+        <form class="li-form" id="li-form" novalidate>
+          <h2 id="li-h">Entra a tu empresa.</h2>
+          <p class="lead">Con el correo y la contraseña con que la guardaste.</p>
+          <label class="fld">Tu correo<input id="li-email" type="email" autocomplete="username" placeholder="tucorreo@ejemplo.com" /></label>
+          <label class="fld li-pass">Tu contraseña
+            <span class="li-row"><input id="li-pass" type="password" autocomplete="current-password" /><button type="button" class="li-eye" id="li-eye" aria-label="Ver la contraseña">Ver</button></span>
+          </label>
+          <p class="su-err" id="li-err" role="alert"></p>
+          <button type="submit" class="btn" id="li-go">Entrar</button>
+          <button type="button" class="li-link" id="li-forgot">¿Olvidaste tu contraseña?</button>
+          <p class="su-small">¿Todavía no tienes tu empresa? <a href="tramite.html" id="li-new">Créala aquí</a></p>
+        </form>
+      </div>
+    </dialog>
+
     <dialog class="dlg signup" id="signup" aria-labelledby="su-h">
       <div class="su">
         <div class="su-brand" id="su-brand" aria-label="Meintly Empresas"></div>
@@ -7626,6 +7716,66 @@
         setTema(new URLSearchParams(location.search).get("tema") ?? saved ?? "negro");
       }
 
+
+      // ── Ingresar: la cuenta de la demostración ya pagó y va en la carpeta 2 ──────────────────────
+      const LOGIN = { email: "jorgea.londono89@gmail.com", pass: "12345678" };
+      function showLogin() {
+        $("li-brand").innerHTML = document.querySelector(".app-side .logo").innerHTML;
+        $("li-email").value = "";
+        $("li-pass").value = "";
+        $("li-err").textContent = "";
+        $("login").showModal();
+        setTimeout(() => $("li-email").focus(), 200);
+      }
+      $("login").addEventListener("cancel", (e) => e.preventDefault());
+      $("li-eye").addEventListener("click", () => {
+        const show = $("li-pass").type === "password";
+        $("li-pass").type = show ? "text" : "password";
+        $("li-eye").textContent = show ? "Ocultar" : "Ver";
+        $("li-eye").setAttribute("aria-label", show ? "Ocultar la contraseña" : "Ver la contraseña");
+      });
+      $("li-forgot").addEventListener("click", () => {
+        const mail = $("li-email").value.trim();
+        $("li-err").textContent = "";
+        toast(mail ? `Te mandamos a <b>${esc(mail)}</b> un enlace para crear una contraseña nueva.` : "Escribe tu correo y te mandamos un enlace para crear una contraseña nueva.", 4200);
+      });
+      $("li-new").addEventListener("click", (e) => {
+        e.preventDefault();
+        $("login").close();
+        startClient(true);
+      });
+      $("li-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const mail = $("li-email").value.trim().toLowerCase();
+        const pass = $("li-pass").value;
+        let err = "";
+        if (!mail || !pass) err = "Escribe tu correo y tu contraseña.";
+        else if (mail !== LOGIN.email || pass !== LOGIN.pass) err = "El correo o la contraseña no coinciden. Revísalos e intenta otra vez.";
+        if (err) {
+          $("li-err").textContent = err;
+          $("login").classList.remove("mal");
+          void $("login").offsetWidth;
+          $("login").classList.add("mal");
+          return;
+        }
+        $("li-go").disabled = true;
+        $("li-go").textContent = "Entrando…";
+        setTimeout(() => {
+          $("login").close();
+          $("li-go").disabled = false;
+          $("li-go").textContent = "Entrar";
+          // La empresa de quien ya pagó: lo básico, el plan y el contrato listos; sigue su cédula.
+          P = { ...EXAMPLE, first: "Jorge", company: "Ensayo Meintly", partner: "", rep: "me", sells: "serv", city: "Medellín", email: LOGIN.email };
+          applyProfile();
+          paid = true;
+          client = { s: 1, k: 0 };
+          picked = null;
+          prev = null;
+          showClient();
+          toast("<b>Hola, Jorge.</b> Ensayo Meintly va en la carpeta 2: tus documentos.", 4200);
+        }, 700);
+      });
+
       // ── Las vistas del menú ─────────────────────────────────────────────────────────────────
       const VIEWS = ["inicio", "carpetas", "documentos", "mensajes", "ayuda"];
       let curView = "inicio";
@@ -7815,7 +7965,7 @@
           localStorage.removeItem(KEY);
         } catch {}
       }
-      const saved = loadState();
+      const saved = q.has("ingresar") ? null : loadState();
       if (q.has("m")) {
         // Para revisar una etapa: ?m=0 (desde cero) hasta ?m=8 (entregada), con la empresa de ejemplo.
         m = Number(q.get("m")) || 0;
@@ -7832,7 +7982,8 @@
         m = 0;
         $("sim").value = m;
         render();
-        if (q.has("entrada")) showEntry();
+        if (q.has("ingresar")) showLogin();
+        else if (q.has("entrada")) showEntry();
         else startClient(true);
       }
       // Entrar directo a una vista: #mis-carpetas, #documentos, #mensajes o #ayuda.
