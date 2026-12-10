@@ -6220,6 +6220,39 @@
           linear-gradient(140deg, #f6e3a7, #d9ae55);
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
       }
+
+      /* La nota de una carpeta que se abre con el plan */
+      .open .step.lock-note {
+        border: 1.5px solid rgba(233, 196, 106, 0.55);
+        background: rgba(233, 196, 106, 0.08);
+      }
+      .open .step.lock-note .candado {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(140deg, #f6e3a7, #d9ae55);
+      }
+      .open .step.lock-note .candado svg {
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: #2a1d05;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .open .step.lock-note b {
+        color: #f1d58e;
+      }
+      html[data-modo="claro"] .open .step.lock-note b {
+        color: #8a5a00;
+      }
+      .open .step.lock-note .btn {
+        color: #2a1d05;
+        background: linear-gradient(140deg, #f6e3a7, #d9ae55);
+      }
     </style>
   </head>
   <body>
@@ -6897,6 +6930,12 @@
                 <span class="st">${label}</span></li>`;
           })
           .join("");
+        // Una carpeta que se abre con el plan: se puede mirar, pero para seguir hay que escogerlo.
+        if (folder === "later" && isLocked())
+          $("o-steps").insertAdjacentHTML(
+            "afterbegin",
+            `<li class="step lock-note"><span class="candado" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg></span><div><b>Esta carpeta se desbloquea con tu plan</b><p>Puedes mirar qué trae. Para que empecemos con ella, escoge cómo seguimos.</p><div class="go"><button class="btn" type="button" data-plan>Ver los planes</button></div></div></li>`,
+          );
         const mineNow = T(i).find((t, k) => stepState(i, k) === "mine");
         $("o-docs").innerHTML = D(i)
           .map(([name, kind, seal, , at], k) => {
@@ -6943,7 +6982,6 @@
       $("shelf").addEventListener("click", (e) => {
         const b = e.target.closest("button[data-i]");
         if (!b) return;
-        if (b.closest(".locked")) return openMuro();
         picked = Number(b.dataset.i);
         document.querySelectorAll("#shelf button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
         renderOpen();
@@ -7457,6 +7495,7 @@
       $("o-steps").addEventListener("click", (e) => {
         const b = e.target.closest(".go button");
         if (!b) return;
+        if (b.hasAttribute("data-plan")) return openMuro();
         if (b.classList.contains("alt")) return toast("En la app, esto abre la conversación con tu gestora. Te responde en el día hábil.");
         if (client) return openAction();
         if (m === 0) return startClient();
@@ -7996,7 +8035,7 @@
       $("fol-list").addEventListener("click", (e) => {
         const b = e.target.closest("button[data-fi]");
         if (!b) return;
-        if (b.closest(".locked")) return openMuro();
+
         picked = Number(b.dataset.fi);
         renderFolders();
         renderOpen();
@@ -8120,7 +8159,7 @@
           localStorage.removeItem(KEY);
         } catch {}
       }
-      const saved = q.has("ingresar") || q.has("entrar") ? null : loadState();
+      const saved = ["ingresar", "entrar", "pagado", "sinpagar"].some((k) => q.has(k)) ? null : loadState();
       if (q.has("m")) {
         // Para revisar una etapa: ?m=0 (desde cero) hasta ?m=8 (entregada), con la empresa de ejemplo.
         m = Number(q.get("m")) || 0;
@@ -8137,8 +8176,22 @@
         m = 0;
         $("sim").value = m;
         render();
-        // ?entrar: viene de la pantalla de ingresar, ya con la sesión de la demostración.
-        if (q.has("entrar")) {
+        // ?pagado / ?sinpagar: viene de crear tu empresa (crear.html) con lo que contó.
+        if (q.has("pagado") || q.has("sinpagar")) {
+          let nueva = {};
+          try {
+            nueva = JSON.parse(localStorage.getItem("meintly-empresas-nueva") || "{}");
+          } catch {}
+          P = { ...EXAMPLE, first: nueva.first || "Laura", company: nueva.company || "Tu empresa", partner: "", rep: "me", sells: nueva.sells || "food", city: nueva.city || "Bogotá", email: DEMO_EMAIL };
+          applyProfile();
+          paid = q.has("pagado");
+          client = paid ? { s: 1, k: 0 } : { s: 0, k: 2 };
+          picked = null;
+          prev = null;
+          showClient();
+          if (paid) toast(`<b>¡Te damos la bienvenida a tu espacio!</b> ${esc(NAME)} S.A.S. va en la carpeta 2: tus documentos.`, 4200);
+          else toast(`<b>Este es tu espacio.</b> Míralo con calma; para seguir con ${esc(NAME)}, escoge tu plan.`, 4200);
+        } else if (q.has("entrar")) {
           m = 2;
           enterPaid();
         } else if (q.has("ingresar")) showLogin();
