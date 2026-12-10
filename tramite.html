@@ -5322,9 +5322,57 @@
       .app-co {
         position: relative;
       }
+      /* Al entrar: un halo menta detrás del local que crece y se desvanece, y un rebote suave. */
+      .app-co .scene {
+        position: relative;
+        isolation: isolate;
+      }
+      .app-co .scene::before {
+        content: "";
+        position: absolute;
+        inset: -18%;
+        z-index: -1;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(182, 242, 201, 0.55), rgba(94, 211, 155, 0.2) 55%, transparent);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .app-co.brilla .scene::before {
+        animation: halo 1.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      }
       .app-co.brilla .scene {
-        filter: drop-shadow(0 0 18px rgba(182, 242, 201, 0.9));
-        transition: filter 0.6s ease;
+        animation: rebote 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+      }
+      @keyframes halo {
+        0% {
+          opacity: 0;
+          transform: scale(0.6);
+        }
+        30% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.2);
+        }
+      }
+      @keyframes rebote {
+        0% {
+          transform: scale(0.9);
+        }
+        55% {
+          transform: scale(1.06);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .app-co.brilla .scene,
+        .app-co.brilla .scene::before {
+          animation: none;
+        }
       }
       .destello {
         position: absolute;
@@ -5540,9 +5588,10 @@
       html.muro .app-view,
       html.muro .app-main .ws-open,
       html.muro .app-side,
+      html.muro .app-top,
       html.muro .fin-end {
-        filter: blur(7px) grayscale(0.7);
-        opacity: 0.45;
+        filter: blur(9px) grayscale(0.7);
+        opacity: 0.4;
         transition:
           filter 0.8s ease,
           opacity 0.8s ease;
@@ -5551,6 +5600,7 @@
       .app-view,
       .app-main .ws-open,
       .app-side,
+      .app-top,
       .fin-end {
         transition:
           filter 0.8s ease,
@@ -5563,9 +5613,9 @@
         border: 1px solid rgba(207, 195, 255, 0.4);
       }
       .muro-dlg::backdrop {
-        background: rgba(5, 16, 13, 0.35);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
+        background: rgba(5, 16, 13, 0.4);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
       }
       .muro-in {
         position: relative;
@@ -5616,6 +5666,47 @@
       .muro-plan[aria-checked="true"] {
         background: rgba(182, 242, 201, 0.16);
         border-color: var(--mint);
+      }
+      /* Plata y oro, como las tarjetas de precios de la página de Empresas. */
+      .muro-plan[data-p="lista"] {
+        color: #1d2429;
+        border: 2px solid transparent;
+        background:
+          linear-gradient(180deg, #f4f6f8, #d6dce1) padding-box,
+          linear-gradient(140deg, #ffffff, #8f99a2 50%, #6b757d) border-box;
+      }
+      .muro-plan[data-p="lista"] small {
+        align-self: flex-start;
+        padding: 3px 10px;
+        border-radius: 999px;
+        color: #1d2429;
+        background: linear-gradient(140deg, #ffffff, #aeb7bf);
+        box-shadow: inset 0 0 0 1px rgba(125, 135, 143, 0.35);
+      }
+      .muro-plan[data-p="lista"] em span,
+      .muro-plan[data-p="lista"] ul {
+        color: #3f4a52;
+      }
+      .muro-plan[data-p="asesoria"] {
+        color: #fff;
+        border: 2px solid transparent;
+        background:
+          linear-gradient(#0c1512, #0c1512) padding-box,
+          linear-gradient(140deg, #f6e3a7, #b8862f 50%, #9c6f22) border-box;
+      }
+      .muro-plan[data-p="asesoria"] b,
+      .muro-plan[data-p="asesoria"] em {
+        color: #f1d58e;
+      }
+      .muro-plan[data-p="asesoria"] em span,
+      .muro-plan[data-p="asesoria"] ul {
+        color: rgba(255, 255, 255, 0.76);
+      }
+      .muro-plan[data-p="lista"][aria-checked="true"] {
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 14px 30px -12px rgba(0, 0, 0, 0.6);
+      }
+      .muro-plan[data-p="asesoria"][aria-checked="true"] {
+        box-shadow: 0 0 0 3px #e9c46a, 0 14px 30px -12px rgba(0, 0, 0, 0.6);
       }
       .muro-plan small {
         font-size: 12px;
@@ -7610,16 +7701,10 @@
       function sparkle() {
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const co = document.querySelector(".app-co");
-        const fx = document.createElement("span");
-        fx.className = "destello";
-        fx.setAttribute("aria-hidden", "true");
-        fx.innerHTML = Array.from({ length: 22 }, () => "<i></i>").join("");
-        co.appendChild(fx);
+        co.classList.remove("brilla");
+        void co.offsetWidth;
         co.classList.add("brilla");
-        setTimeout(() => {
-          fx.remove();
-          co.classList.remove("brilla");
-        }, 2400);
+        setTimeout(() => co.classList.remove("brilla"), 2000);
       }
 
       // ── El muro: escoger el plan para seguir ─────────────────────────────────────────────────
