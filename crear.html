@@ -448,7 +448,12 @@
       }
       .shop .lit {
         opacity: 0;
-        transition: opacity 1.4s ease;
+        transition: opacity 1.2s ease;
+      }
+      /* Ya completo: el local terminado tapa las capas (con el interior amoblado), después del aviso. */
+      .lot.completo .shop .lit {
+        opacity: 1;
+        transition-delay: 0.8s;
       }
       /* El aviso con el nombre de la empresa, sobre la fachada. */
       .sign {
@@ -1086,7 +1091,7 @@
         <section class="ask" id="ask" aria-live="polite"></section>
         <div class="lot" id="lot" aria-hidden="true">
           <div class="shop" id="shop" data-sign="dim">
-            <img class="ghost g1" src="l-edificio-menta.webp" alt="" />
+            <img class="ghost g1" src="l-edificio-menta-sin-aviso.webp" alt="" />
             <img class="ghost g2" src="l-matas-menta.webp" alt="" />
             <img class="layer" data-l="1" src="s-piso.webp" alt="" />
             <img class="layer" data-l="2" src="s-estructura.webp" alt="" />
@@ -1169,7 +1174,8 @@
             }
             if (!on) img.classList.remove("on");
           });
-          const g = level === 0 ? 0.95 : level === 1 ? 0.6 : level === 2 ? 0.4 : 0.15;
+          // El dibujo del interior se sigue viendo por el vidrio mientras se arma: así no queda un hueco.
+          const g = level === 0 ? 0.95 : level === 1 ? 0.65 : level === 2 ? 0.55 : level === 3 ? 0.5 : 0;
           document.querySelector(".g1").style.opacity = g;
           document.querySelector(".g2").style.opacity = level >= 3 ? 0.35 : 0.8;
           const name = d.company.trim() || "Tu empresa";
@@ -1186,6 +1192,8 @@
           $("placa").classList.toggle("on", Boolean(d.city) && level >= 3);
           $("stamp").textContent =
             { name: "Tu local, en boceto", who: "En obra: el piso", sells: "En obra: la estructura", city: "En obra: la fachada", you: "Falta el aviso con tu nombre", route: "Lista, con las luces apagadas", paid: "¡Abierta!" }[step] ?? "";
+          // Completo: el local terminado, con su interior (apagado hasta que pague).
+          $("lot").classList.toggle("completo", level >= 4);
           $("lot").classList.toggle("noche", step === "route");
           $("lot").classList.toggle("luces", step === "paid");
         }

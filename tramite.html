@@ -6253,6 +6253,10 @@
         color: #2a1d05;
         background: linear-gradient(140deg, #f6e3a7, #d9ae55);
       }
+
+      html.apagado .shop .lit {
+        filter: brightness(0.5) saturate(0.7);
+      }
     </style>
   </head>
   <body>
@@ -6803,6 +6807,8 @@
         const delivered = m === 8;
         // Quien viene de crear su empresa ya vio su local completo: aquí sigue igual (apagado o abierto).
         paintShop(Math.max(zero ? 0 : delivered ? 5 : LEVEL[s], shopFloor()));
+        // Sin pagar, su local terminado se ve con las luces apagadas.
+        document.documentElement.classList.toggle("apagado", fromCrear && !paid);
         $("hero").classList.toggle("armando", !zero && !delivered);
         $("hero").classList.toggle("fiesta", delivered);
         window.celebrate?.(delivered);
@@ -7820,7 +7826,7 @@
       const isLocked = () => Boolean(client) && !paid && client.s < 7;
       // El local mínimo que se muestra: el que dejó crear.html (4 completo y apagado, 5 abierto).
       let fromCrear = false;
-      const shopFloor = () => (fromCrear ? (paid ? 5 : 4) : 0);
+      const shopFloor = () => (fromCrear ? 5 : 0);
       function muroPlans() {
         $("muro-in").innerHTML = `<button type="button" class="x muro-x" id="muro-x" aria-label="Cerrar">✕</button>
           <p class="muro-k">Tu espacio está listo</p>
