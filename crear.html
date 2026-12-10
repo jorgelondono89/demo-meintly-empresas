@@ -99,6 +99,15 @@
         background: rgba(255, 255, 255, 0.07);
         border: 1px solid rgba(255, 255, 255, 0.22);
       }
+      /* El logo va solo, sin recuadro. */
+      .bar a.logo {
+        width: 240px;
+        min-height: 0;
+        padding: 0;
+        background: none;
+        border: 0;
+        border-radius: 0;
+      }
       .bar .step-of + a {
         margin-left: 0;
       }
@@ -930,8 +939,8 @@
           order: -1;
           width: min(78%, 330px);
         }
-        .bar .logo {
-          width: 140px;
+        .bar a.logo {
+          width: 170px;
         }
         .row {
           flex-direction: column;
@@ -1139,8 +1148,8 @@
           toastT = setTimeout(() => $("toast").classList.remove("on"), ms);
         };
 
-        // El logo de Meintly Empresas, el mismo de la plataforma.
-        fetch("tramite.html")
+        // El logo de Meintly Empresas, el mismo de la plataforma (si no viene ya puesto).
+        if (!$("logo").querySelector("svg")) fetch("tramite.html")
           .then((r) => r.text())
           .then((html) => {
             const m = html.match(/<a class="logo"[^>]*>(<svg[\s\S]*?<\/svg>)<\/a>/);
