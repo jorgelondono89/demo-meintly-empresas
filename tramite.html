@@ -7764,17 +7764,20 @@
           $("login").close();
           $("li-go").disabled = false;
           $("li-go").textContent = "Entrar";
-          // La empresa de quien ya pagó: lo básico, el plan y el contrato listos; sigue su cédula.
-          P = { ...EXAMPLE, first: "Jorge", company: "Ensayo Meintly", partner: "", rep: "me", sells: "serv", city: "Medellín", email: LOGIN.email };
-          applyProfile();
-          paid = true;
-          client = { s: 1, k: 0 };
-          picked = null;
-          prev = null;
-          showClient();
-          toast("<b>Hola, Jorge.</b> Ensayo Meintly va en la carpeta 2: tus documentos.", 4200);
+          enterPaid();
         }, 700);
       });
+      // La empresa de quien ya pagó: lo básico, el plan y el contrato listos; sigue su cédula.
+      function enterPaid() {
+        P = { ...EXAMPLE, first: "Jorge", company: "Ensayo Meintly", partner: "", rep: "me", sells: "serv", city: "Medellín", email: LOGIN.email };
+        applyProfile();
+        paid = true;
+        client = { s: 1, k: 0 };
+        picked = null;
+        prev = null;
+        showClient();
+        toast("<b>Hola, Jorge.</b> Ensayo Meintly va en la carpeta 2: tus documentos.", 4200);
+      }
 
       // ── Las vistas del menú ─────────────────────────────────────────────────────────────────
       const VIEWS = ["inicio", "carpetas", "documentos", "mensajes", "ayuda"];
@@ -7965,7 +7968,7 @@
           localStorage.removeItem(KEY);
         } catch {}
       }
-      const saved = q.has("ingresar") ? null : loadState();
+      const saved = q.has("ingresar") || q.has("entrar") ? null : loadState();
       if (q.has("m")) {
         // Para revisar una etapa: ?m=0 (desde cero) hasta ?m=8 (entregada), con la empresa de ejemplo.
         m = Number(q.get("m")) || 0;
@@ -7982,7 +7985,11 @@
         m = 0;
         $("sim").value = m;
         render();
-        if (q.has("ingresar")) showLogin();
+        // ?entrar: viene de la pantalla de ingresar, ya con la sesión de la demostración.
+        if (q.has("entrar")) {
+          m = 2;
+          enterPaid();
+        } else if (q.has("ingresar")) showLogin();
         else if (q.has("entrada")) showEntry();
         else startClient(true);
       }
