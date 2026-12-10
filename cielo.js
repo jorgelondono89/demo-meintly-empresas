@@ -4259,7 +4259,7 @@ void main() {
     // Las estrellas del fondo son casi blancas, como las de verdad, con un toque del tornasol.
     tone = mix(tone, vec3(0.93, 0.97, 1.0), vTint);
     // El error ti\xF1e todo de rojo un instante.
-    tone = mix(tone, vec3(1.0, 0.34, 0.3), uAlarm);
+    tone = mix(tone, vec3(0.78, 0.63, 0.39), uAlarm);
     // M\xE1s de 1 en vAlpha es brillo extra (el destello), no m\xE1s opacidad.
     float a = min(vAlpha, 1.0);
     gl_FragColor = vec4(tone * (0.75 + glow) * max(vAlpha, 1.0), (core * 0.65 + glow * 0.85) * a);

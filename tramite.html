@@ -3716,7 +3716,7 @@
         margin-top: 12px;
         font-size: 15px;
         font-weight: 600;
-        color: #ffb4a8;
+        color: #e6c590;
       }
       .su-err:empty {
         margin-top: 0;
@@ -5213,7 +5213,7 @@
       }
       .entry-err {
         font-weight: 600;
-        color: #ffc9bd;
+        color: #e6c590;
       }
       .entry-err:empty {
         display: none;
@@ -5260,9 +5260,9 @@
         border: 1px solid rgba(182, 242, 201, 0.4);
       }
       .entry-no {
-        color: #ffc9bd;
-        background: rgba(255, 140, 120, 0.14);
-        border: 1px solid rgba(255, 180, 160, 0.3);
+        color: #e6c590;
+        background: rgba(200, 160, 100, 0.14);
+        border: 1px solid rgba(200, 160, 100, 0.45);
       }
       .entry-chips {
         display: flex;
@@ -6521,14 +6521,14 @@
         <form class="li-form" id="li-form" novalidate>
           <h2 id="li-h">Entra a tu empresa.</h2>
           <p class="lead">Con el correo y la contraseña con que la guardaste.</p>
-          <label class="fld">Tu correo<input id="li-email" type="email" autocomplete="username" placeholder="tucorreo@ejemplo.com" /></label>
+          <label class="fld">Tu correo<input id="li-email" type="email" autocomplete="username" placeholder="Tu correo" /></label>
           <label class="fld li-pass">Tu contraseña
             <span class="li-row"><input id="li-pass" type="password" autocomplete="current-password" /><button type="button" class="li-eye" id="li-eye" aria-label="Ver la contraseña">Ver</button></span>
           </label>
           <p class="su-err" id="li-err" role="alert"></p>
           <button type="submit" class="btn" id="li-go">Entrar</button>
           <button type="button" class="li-link" id="li-forgot">¿Olvidaste tu contraseña?</button>
-          <p class="su-small">¿Todavía no tienes tu empresa? <a href="tramite.html?v=183112" id="li-new">Créala aquí</a></p>
+          <p class="su-small">¿Todavía no tienes tu empresa? <a href="tramite.html?v=183653" id="li-new">Créala aquí</a></p>
         </form>
       </div>
     </dialog>
@@ -6578,7 +6578,7 @@
           <h2>¿Cómo se va a llamar?</h2>
           <p class="lead">Escríbelo y mira el letrero. Después revisamos que el nombre esté libre.</p>
           <div class="su-sign" aria-hidden="true"><b id="su-sign"></b><i>S.A.S.</i></div>
-          <label class="fld">El nombre de la empresa<input id="f-company" maxlength="34" autocomplete="off" placeholder="Por ejemplo, Arepas La Mona" /></label>
+          <label class="fld">El nombre de la empresa<input id="f-company" maxlength="34" autocomplete="off" placeholder="El nombre de tu empresa" /></label>
           <label class="fld">Y tú, ¿cómo te llamas?<input id="f-first" maxlength="24" autocomplete="off" placeholder="Tu nombre" /></label>
           <div class="su-partner" id="su-partner">
             <label class="fld">¿Y tu socia o socio?<input id="f-partner" maxlength="24" autocomplete="off" placeholder="Su nombre" /></label>
@@ -6596,7 +6596,7 @@
         <section class="su-s" data-s="save">
           <h2>Guarda tu empresa.</h2>
           <p class="lead">Ahí te avisamos cuando necesitemos algo, y al celular te llegan los códigos para firmar.</p>
-          <label class="fld">Tu correo<input id="f-email" type="email" maxlength="60" autocomplete="off" placeholder="tucorreo@ejemplo.com" /></label>
+          <label class="fld">Tu correo<input id="f-email" type="email" maxlength="60" autocomplete="off" placeholder="Tu correo" /></label>
           <label class="fld">Tu celular<input id="f-phone" inputmode="tel" maxlength="16" autocomplete="off" placeholder="300 000 0000" /></label>
           <p class="su-err" id="su-err-save" role="alert"></p>
           <button type="button" class="btn" data-next>Guardar mi empresa</button>
@@ -7322,7 +7322,7 @@
               <li>Tus datos se usan solo para tu trámite, y solo los ven las entidades y los aliados que lo hacen posible.</li>
             </ul>
             <label class="check"><input type="checkbox" id="ok-read" /> Lo leí y estoy de acuerdo</label>
-            <p class="muted">Contrato de ejemplo: el de verdad lo escribe el abogado.</p>`,
+            <p class="muted">El contrato completo lo revisa nuestro abogado antes de que lo firmes.</p>`,
             [{ label: "Firmar", id: "go-sign", off: true, run: () => view(`${signed("Contrato con Meintly", P.first)}<p class="done-line">Firmaste el contrato.</p>${alsoPartner("el contrato")}`, next) }],
           );
           $("ok-read").addEventListener("change", (e) => ($("go-sign").disabled = !e.target.checked));
@@ -7343,7 +7343,7 @@
           view(
             `<p>Una foto por cada lado, con buena luz, para que se lean el número y la fecha.</p>
             <div class="slots"><button type="button" class="slot">Tomar la foto del frente</button><button type="button" class="slot back">Tomar la foto del respaldo</button></div>
-            <p class="muted">En esta demostración usamos una cédula de ejemplo. No subas la tuya.</p>`,
+            <p class="muted">En esta demostración no hace falta subir tu cédula de verdad.</p>`,
             [
               {
                 label: "Enviar las fotos",
@@ -7356,8 +7356,8 @@
           act.querySelectorAll(".slot").forEach((b) =>
             b.addEventListener("click", () => {
               b.classList.add("on");
-              b.innerHTML = '<span class="tag">Ejemplo</span>';
-              b.setAttribute("aria-label", "Foto de ejemplo lista");
+              b.innerHTML = '<span class="tag">Lista</span>';
+              b.setAttribute("aria-label", "Foto lista");
               $("go-send").disabled = act.querySelectorAll(".slot.on").length < 2;
             }),
           );
@@ -7378,14 +7378,14 @@
           ];
           view(
             `<p>El abogado los escribió con lo que nos contaste. Son las reglas de tu empresa; esto es lo principal:</p>
-            <div class="paper-x"><h4>Estatutos de ${esc(NAME)} S.A.S.</h4><small>Borrador de ejemplo. No lo ha revisado un abogado.</small>${table(rows)}</div>`,
+            <div class="paper-x"><h4>Estatutos de ${esc(NAME)} S.A.S.</h4><small>Borrador para que lo leas con calma.</small>${table(rows)}</div>`,
             [
               { label: "Están bien", run: () => view(`<p class="done-line">Les diste el visto bueno.</p><p>Ahora siguen las firmas.</p>`, next) },
               {
                 label: "Quiero cambiar algo",
                 alt: true,
                 run: () =>
-                  view(`<label class="fld">¿Qué te gustaría cambiar?<textarea id="f-change" maxlength="400" placeholder="Por ejemplo, que tu socia también pueda firmar por la empresa."></textarea></label>`, [
+                  view(`<label class="fld">¿Qué te gustaría cambiar?<textarea id="f-change" maxlength="400" placeholder="Que mi socia también pueda firmar por la empresa."></textarea></label>`, [
                     {
                       label: "Mandárselo al abogado",
                       run: () =>
@@ -7412,7 +7412,7 @@
                 run: () => view(`${signed("Estatutos", P.first)}<p class="done-line">Firmaste los estatutos.</p>${alsoPartner("los estatutos")}`, next),
               },
               {
-                label: "Escribir un código de ejemplo",
+                label: "Escribir el código",
                 link: true,
                 run: () => {
                   $("f-code").value = "482915";
@@ -7451,7 +7451,7 @@
           const after = () => view(`${signed("Solicitud de cuenta para empresas", repName())}<p class="done-line">La solicitud quedó firmada.</p><p>La llevamos al banco y te avisamos cuando la cuenta esté abierta.</p>`, next);
           view(
             `<p>La llenamos con los documentos de tu empresa. Solo falta la firma de quien la representa${iRepresent() ? ", que eres tú" : `: ${esc(P.partner)}`}.</p>
-            <div class="paper-x"><h4>Solicitud de cuenta para empresas</h4><small>Ejemplo</small>${table(rows)}</div>`,
+            <div class="paper-x"><h4>Solicitud de cuenta para empresas</h4><small>Lista para tu firma</small>${table(rows)}</div>`,
             [{ label: iRepresent() ? "Firmar la solicitud" : `Simular que ${P.partner} firmó`, run: after }],
           );
         },
@@ -7472,7 +7472,7 @@
                     ["El cargo", $("f-role").value.trim() || "Por definir"],
                     ["El salario", $("f-pay").value],
                   ];
-                  view(`<div class="paper-x"><h4>Contrato de trabajo</h4><small>Ejemplo</small>${table(rows)}</div>`, [
+                  view(`<div class="paper-x"><h4>Contrato de trabajo</h4><small>Listo para firmar</small>${table(rows)}</div>`, [
                     {
                       label: "Firmar el contrato",
                       run: () =>
