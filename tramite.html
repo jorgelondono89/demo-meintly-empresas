@@ -6160,6 +6160,66 @@
           animation: none;
         }
       }
+
+      /* Lo que sigue, antes de pagar: carpeta apagada con un candado dorado, como el plan de oro. */
+      .f.locked .fold > .back,
+      .f.locked .fold > .front {
+        opacity: 0.5;
+        filter: grayscale(0.4);
+      }
+      .f.locked .candado {
+        position: absolute;
+        left: 50%;
+        top: 58%;
+        z-index: 4;
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        background: linear-gradient(140deg, #f6e3a7, #d9ae55);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      }
+      .f.locked .fold {
+        position: relative;
+      }
+      .f.locked .candado svg,
+      .fol-list .locked .fol-ic::after {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: #2a1d05;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .f.locked .state,
+      .fol-list .locked .when {
+        color: #e9c46a;
+        font-weight: 600;
+      }
+      html[data-modo="claro"] .f.locked .state,
+      html[data-modo="claro"] .fol-list .locked .when {
+        color: #9a6b12;
+      }
+      .fol-list .locked .fol-ic {
+        position: relative;
+        opacity: 0.7;
+      }
+      .fol-list .locked .fol-ic::after {
+        content: "";
+        position: absolute;
+        right: -8px;
+        top: -8px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a1d05' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2.5'/%3E%3Cpath d='M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7'/%3E%3C/svg%3E") center / 14px no-repeat,
+          linear-gradient(140deg, #f6e3a7, #d9ae55);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      }
     </style>
   </head>
   <body>
@@ -6744,14 +6804,16 @@
         const wasDone = (i) => prev !== null && (prev === 8 || i < prev - 1);
         $("shelf").innerHTML = STAGES.map((label, i) => {
           const st = delivered || i < s ? "done" : i === s ? "now" : "later";
+          // Antes de pagar, lo que sigue está cerrado con candado: se abre con el plan.
+          const locked = st === "later" && isLocked();
           const just = st === "done" && prev !== null && m > prev && !wasDone(i) ? " just" : "";
           const open = picked ?? Math.min(Math.max(s, 0), 6);
-          return `<li class="f ${st}${just}"><button type="button" data-i="${i}" aria-pressed="${i === open}">
+          return `<li class="f ${st}${just}${locked ? " locked" : ""}"><button type="button" data-i="${i}" aria-pressed="${i === open}"${locked ? ' aria-label="' + label + ', se desbloquea con tu plan"' : ""}>
               <span class="fold" aria-hidden="true"><span class="back"></span>
                 ${[0, 1, 2].map((k) => `<span class="sheet" style="--k:${k}"></span>`).join("")}
-                <span class="front"><span class="num">${i + 1}</span></span><span class="seal">✓</span></span>
+                <span class="front"><span class="num">${i + 1}</span></span><span class="seal">✓</span>${locked ? `<span class="candado"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg></span>` : ""}</span>
               <span class="name">${label}</span>
-              <span class="state">${st === "done" ? "Sellada" : st === "now" ? "Vamos aquí" : zero ? "Vacía" : "Más adelante"}</span>
+              <span class="state">${st === "done" ? "Sellada" : st === "now" ? "Vamos aquí" : locked ? "Se desbloquea con tu plan" : zero ? "Vacía" : "Más adelante"}</span>
             </button></li>`;
         }).join("");
         renderOpen();
@@ -6881,6 +6943,7 @@
       $("shelf").addEventListener("click", (e) => {
         const b = e.target.closest("button[data-i]");
         if (!b) return;
+        if (b.closest(".locked")) return openMuro();
         picked = Number(b.dataset.i);
         document.querySelectorAll("#shelf button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
         renderOpen();
@@ -7714,6 +7777,7 @@
       ];
       let plan = "lista";
       let paid = false;
+      const isLocked = () => Boolean(client) && !paid && client.s < 7;
       function muroPlans() {
         $("muro-in").innerHTML = `<button type="button" class="x muro-x" id="muro-x" aria-label="Cerrar">✕</button>
           <p class="muro-k">Tu espacio está listo</p>
@@ -7920,8 +7984,10 @@
                 ? `Abierta el ${day(when(i))} · Vamos aquí`
                 : now < 0
                   ? "Se abre cuando empecemos"
-                  : `Se abre cerca del ${day(when(i))}`;
-          return `<li class="${st}"><button type="button" data-fi="${i}" aria-pressed="${i === open}">
+                  : isLocked()
+                    ? "Se desbloquea con tu plan"
+                    : `Se abre cerca del ${day(when(i))}`;
+          return `<li class="${st}${st === "later" && isLocked() ? " locked" : ""}"><button type="button" data-fi="${i}" aria-pressed="${i === open}">
               <span class="fol-ic" aria-hidden="true">${i + 1}</span>
               <span><b>${label}</b><span class="when">${date}</span><span class="cnt">${T(i).length} pasos · ${docs} ${docs === 1 ? "documento" : "documentos"}</span></span>
             </button></li>`;
@@ -7930,6 +7996,7 @@
       $("fol-list").addEventListener("click", (e) => {
         const b = e.target.closest("button[data-fi]");
         if (!b) return;
+        if (b.closest(".locked")) return openMuro();
         picked = Number(b.dataset.fi);
         renderFolders();
         renderOpen();
