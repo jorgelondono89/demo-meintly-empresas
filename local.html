@@ -1,0 +1,2448 @@
+<!doctype html>
+<html lang="es">
+  <head><meta name="robots" content="noindex, nofollow" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tu local · Meintly Empresas · Empieza tu empresa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /*
+       * La entrada de Meintly Empresas, rediseñada (Camilo, 12 de noviembre de 2026: «más serio, mucho más
+       * estructurado»). A la derecha, las cuatro preguntas en orden: las respondidas con su respuesta, la de
+       * ahora abierta con sus opciones en tarjetas, las que faltan atenuadas. A la izquierda, el local que se
+       * arma con cada respuesta, mirando hacia ellas (la escena de index.html, sin cambios), y la cédula de la
+       * empresa que se va llenando.
+       */
+      :root {
+        --green: #07513a;
+        --mint: #b6f2c9;
+        --ink: #0c1512;
+        --night: #03251a;
+        --paper: #f3f5f4;
+        --line: #dde3e0;
+        --soft: #4d5a54;
+        --muted: #8a9892;
+        --rise: cubic-bezier(0.65, 0, 0.35, 1);
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        --top: 64px;
+        --panel: #fff;
+        --wash: #e8f4ee;
+        --wash-2: #f0faf4;
+        /* La escena cabe entera en su tarjeta. */
+        --h: min(calc(100vh - var(--top) - 64px), 760px);
+      }
+      /* Modo oscuro: el mismo diseño de noche (el botón de arriba o el del sistema). */
+      :root[data-theme="dark"] {
+        --paper: #0b1110;
+        --panel: #121b18;
+        --ink: #e9f0ed;
+        --soft: #a8b7b0;
+        --muted: #74827c;
+        --line: #24302c;
+        --wash: #173327;
+        --wash-2: #142a21;
+        color-scheme: dark;
+      }
+      :root[data-theme="dark"] .sky.s1 {
+        background: linear-gradient(180deg, #2a2440 0%, #3d2c3a 55%, #2b2a2f 100%);
+      }
+      :root[data-theme="dark"] .sky.s2 {
+        background: linear-gradient(180deg, #3b2a2a 0%, #2b2724 50%, #1d2722 100%);
+      }
+      :root[data-theme="dark"] .sky.s4 {
+        background: linear-gradient(180deg, #0f2a20 0%, #10241c 55%, #0d1a15 100%);
+      }
+      :root[data-theme="dark"] .sim[data-light] {
+        --stroke: var(--mint);
+      }
+      :root[data-theme="dark"] .sim[data-light] .ink-verde {
+        opacity: 0;
+      }
+      :root[data-theme="dark"] .sim[data-light] .ink-menta {
+        opacity: 1;
+      }
+      :root[data-theme="dark"] .btn {
+        background: var(--mint);
+        color: #06281c;
+      }
+      :root[data-theme="dark"] .meter-bars i[data-on],
+      :root[data-theme="dark"] .step[data-state="done"] .dot {
+        background: #3fae7f;
+        border-color: #3fae7f;
+      }
+      :root[data-theme="dark"] .logo svg {
+        color: var(--ink);
+      }
+      :root[data-theme="dark"] .account a,
+      :root[data-theme="dark"] .eyebrow,
+      :root[data-theme="dark"] .back-cities {
+        color: var(--mint);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font-family: Figtree, system-ui, sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+
+      /* La barra de arriba: el logo, la etapa, cuánto falta y la entrada para quien ya tiene cuenta. */
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: clamp(16px, 3vw, 40px);
+        height: var(--top);
+        padding: 0 clamp(16px, 3vw, 32px);
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .logo svg {
+        display: block;
+        height: 30px;
+        width: auto;
+        color: var(--ink);
+      }
+      .meter {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex: 1;
+        max-width: 440px;
+      }
+      .meter-k {
+        flex: none;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--soft);
+        white-space: nowrap;
+      }
+      .meter-bars {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        flex: 1;
+      }
+      .meter-bars i {
+        height: 5px;
+        border-radius: 9px;
+        background: var(--line);
+        transition: background-color 0.4s;
+      }
+      .meter-bars i[data-on] {
+        background: var(--green);
+      }
+      .meter-bars i[data-now] {
+        background: #7fd3a8;
+      }
+      .theme {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        margin-left: auto;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--panel);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .theme svg {
+        width: 18px;
+        height: 18px;
+        stroke-width: 2.2;
+      }
+      .theme .t-moon,
+      :root[data-theme="dark"] .theme .t-sun {
+        display: none;
+      }
+      :root[data-theme="dark"] .theme .t-moon {
+        display: block;
+      }
+      .account {
+        font-size: 0.9rem;
+        color: var(--soft);
+        white-space: nowrap;
+      }
+      .account a {
+        font-weight: 700;
+        color: var(--green);
+        text-decoration: none;
+      }
+
+      /* El local a la izquierda, mirando hacia las preguntas (Camilo: que mire hacia adentro). */
+      .app {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(380px, 500px);
+        /* Una sola altura, la de la pantalla, en todos los pasos: el panel y el local no crecen al final. */
+        grid-template-rows: minmax(0, 1fr);
+        gap: 24px;
+        height: max(calc(100svh - var(--top)), 600px);
+        padding: 24px clamp(16px, 3vw, 32px);
+      }
+
+      /* La columna de las preguntas. */
+      .flow {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: none;
+        gap: 22px;
+        padding: clamp(22px, 2.6vw, 32px);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: var(--panel);
+        box-shadow: 0 1px 2px rgba(12, 21, 18, 0.04);
+      }
+      .flow-head {
+        display: grid;
+        gap: 10px;
+      }
+      .eyebrow {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--green);
+      }
+      .flow h1 {
+        font-size: clamp(1.75rem, 2.4vw, 2.2rem);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+      .lead {
+        font-size: 1.02rem;
+        line-height: 1.5;
+        color: var(--soft);
+      }
+      .enter {
+        animation: enter 0.5s var(--ease) both;
+      }
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+      }
+
+      /* Las cuatro preguntas en orden. */
+      .steps {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .step {
+        display: grid;
+        grid-template-columns: 30px minmax(0, 1fr);
+        column-gap: 14px;
+        padding: 14px 0;
+        border-top: 1px solid var(--line);
+      }
+      .flow[data-done] .step {
+        padding: 10px 0;
+      }
+      .step:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .dot {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--muted);
+        background: var(--panel);
+      }
+      .dot svg {
+        width: 15px;
+        height: 15px;
+      }
+      .step[data-state="done"] .dot {
+        border-color: var(--green);
+        background: var(--green);
+        color: var(--mint);
+      }
+      .step[data-state="now"] .dot {
+        border-color: var(--green);
+        color: var(--green);
+        box-shadow: 0 0 0 4px rgba(7, 81, 58, 0.1);
+      }
+      .step-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 30px;
+        padding: 0;
+        border: 0;
+        background: none;
+        text-align: left;
+      }
+      button.step-row {
+        cursor: pointer;
+      }
+      .step-label {
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 30px;
+      }
+      .step[data-state="next"] .step-label {
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .step-answer {
+        font-size: 0.92rem;
+        color: var(--soft);
+        text-align: right;
+      }
+      /* «Cambiar» aparece solo al pasar por encima, sin correr la respuesta. */
+      .step-edit {
+        display: none;
+        margin-left: 8px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--green);
+      }
+      button.step-row:hover .step-edit,
+      button.step-row:focus-visible .step-edit {
+        display: inline;
+      }
+      .step-hint {
+        grid-column: 2;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .step-body {
+        grid-column: 2;
+        display: grid;
+        gap: 14px;
+        margin-top: 6px;
+      }
+      .step-body h2 {
+        font-size: clamp(1.45rem, 2vw, 1.75rem);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+      }
+      .why {
+        font-size: 0.95rem;
+        line-height: 1.45;
+        color: var(--soft);
+      }
+
+      /* Las opciones, en tarjetas: un ícono, qué es y una línea que lo explica. */
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .choice {
+        position: relative;
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+        padding: 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 16px;
+        background: var(--panel);
+        text-align: left;
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          background-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .choice:hover {
+        border-color: #9db4a8;
+      }
+      .choice:focus-visible {
+        outline: 3px solid rgba(7, 81, 58, 0.35);
+        outline-offset: 2px;
+      }
+      .choice[aria-pressed="true"] {
+        border-color: var(--green);
+        background: var(--wash-2);
+        box-shadow: 0 0 0 3px rgba(7, 81, 58, 0.1);
+      }
+      .ico {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        background: var(--wash);
+        color: var(--green);
+      }
+      .ico svg {
+        width: 20px;
+        height: 20px;
+      }
+      .choice[aria-pressed="true"] .ico {
+        background: var(--green);
+        color: var(--mint);
+      }
+      .choice b {
+        display: block;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+      .choice small {
+        display: block;
+        margin-top: 2px;
+        font-size: 0.85rem;
+        line-height: 1.35;
+        color: var(--soft);
+      }
+      /* Las ciudades: tarjetas compactas en tres columnas; «Otra ciudad» a lo ancho. */
+      .choices.compact {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .choices.compact .choice {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 9px 12px;
+        border-radius: 13px;
+      }
+      .choices.compact .choice small {
+        font-size: 0.76rem;
+      }
+      .back-cities {
+        justify-self: start;
+        padding: 4px 0;
+        border: 0;
+        background: none;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--green);
+        cursor: pointer;
+      }
+      .choices.compact .choice.wide {
+        grid-column: 1 / -1;
+        grid-template-columns: 30px minmax(0, 1fr);
+        align-items: center;
+      }
+      .choices.compact .choice.wide .ico {
+        width: 30px;
+        height: 30px;
+      }
+
+      /*
+       * En el computador la entrada es una sola pantalla fija: sin scroll de la página ni del panel (Camilo).
+       * Para que todo quepa, el panel va compacto.
+       */
+      @media (min-width: 961px) {
+        html,
+        body {
+          height: 100%;
+          overflow: hidden;
+        }
+        .flow {
+          overflow: hidden;
+          gap: 14px;
+          padding: clamp(18px, 2vw, 26px);
+        }
+        .step {
+          padding: 9px 0;
+        }
+        .step-body {
+          gap: 10px;
+          margin-top: 4px;
+        }
+        .step-body h2 {
+          font-size: clamp(1.25rem, 1.65vw, 1.5rem);
+        }
+        .why {
+          font-size: 0.9rem;
+        }
+        .choice {
+          padding: 11px 12px;
+        }
+        .choice small {
+          font-size: 0.8rem;
+        }
+        .flow h1 {
+          font-size: clamp(1.55rem, 2.1vw, 2rem);
+        }
+        .nav {
+          padding-top: 14px;
+        }
+        /* Lo respondido y lo que falta, en renglones bajitos: la pregunta de ahora tiene el espacio. */
+        .step:not([data-state="now"]) .dot {
+          width: 26px;
+          height: 26px;
+        }
+        .step:not([data-state="now"]) .step-label,
+        .step:not([data-state="now"]) .step-row {
+          min-height: 26px;
+          line-height: 26px;
+          font-size: 0.95rem;
+        }
+        .step:not([data-state="now"]) {
+          padding: 7px 0;
+        }
+        .muni {
+          padding: 8px 12px;
+        }
+      }
+      /* En pantallas bajitas (una laptop de 720 px): sin la explicación de cada pregunta ni la letra pequeña de
+         las opciones, y menos municipios a la vista. */
+      @media (min-width: 961px) and (max-height: 800px) {
+        .why,
+        .choices:not(.compact) .choice small {
+          display: none;
+        }
+        .choices:not(.compact) .choice {
+          align-items: center;
+          padding: 9px 12px;
+        }
+        .muni-list li:nth-child(n + 3) {
+          display: none;
+        }
+        .flow-head .lead {
+          font-size: 0.95rem;
+        }
+      }
+      .muni-box {
+        display: grid;
+        gap: 8px;
+      }
+      .muni-field {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 14px;
+        border: 1.5px solid var(--green);
+        border-radius: 14px;
+        background: var(--panel);
+        box-shadow: 0 0 0 3px rgba(7, 81, 58, 0.1);
+      }
+      .muni-field svg {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        color: var(--green);
+      }
+      .muni-field input {
+        flex: 1;
+        min-width: 0;
+        height: 48px;
+        border: 0;
+        outline: 0;
+        background: none;
+        font: inherit;
+        font-size: 1rem;
+      }
+      .muni-list {
+        list-style: none;
+        padding: 0;
+        display: grid;
+        gap: 4px;
+      }
+      .muni {
+        display: flex;
+        width: 100%;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--paper);
+        text-align: left;
+        cursor: pointer;
+      }
+      .muni:hover,
+      .muni:focus-visible {
+        background: var(--wash);
+      }
+      .muni b {
+        font-weight: 700;
+      }
+      .muni span {
+        font-size: 0.85rem;
+        color: var(--soft);
+        text-align: right;
+      }
+      .muni-empty {
+        padding: 8px 2px;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .two-names {
+        display: grid;
+        gap: 6px;
+      }
+      .field-k {
+        margin-top: 4px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--soft);
+      }
+      .soon {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: #fdf1d8;
+        color: #8a5a00;
+        font-size: 0.72rem;
+        font-weight: 700;
+        vertical-align: 2px;
+      }
+      /* El campo del nombre, como el de la app: lo que se escribe sale en el aviso. */
+      .namefield {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: min(100%, 400px);
+        padding: 0 18px;
+        border: 1.5px solid currentColor;
+        border-radius: 18px;
+        background: var(--panel);
+      }
+      .namefield:focus-within {
+        outline: 3px solid var(--mint);
+        outline-offset: 2px;
+      }
+      .namefield input {
+        flex: 1;
+        min-width: 0;
+        height: 58px;
+        border: 0;
+        outline: 0;
+        background: none;
+        font: inherit;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: inherit;
+      }
+      .namefield input::placeholder {
+        color: currentColor;
+        opacity: 0.38;
+      }
+      .namefield span {
+        font-weight: 600;
+        opacity: 0.6;
+      }
+      .hint {
+        font-size: 0.9rem;
+        opacity: 0.7;
+      }
+
+      .namefield {
+        width: 100%;
+        border-color: var(--line);
+      }
+      .namefield:focus-within {
+        border-color: var(--green);
+        outline: 3px solid rgba(7, 81, 58, 0.15);
+      }
+
+      /* Abajo de la columna: atrás y seguir. */
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: auto;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+      }
+      .nav small {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .nav-buttons {
+        display: flex;
+        gap: 10px;
+        margin-left: auto;
+      }
+      .btn {
+        flex: none;
+        white-space: nowrap;
+        height: 48px;
+        padding: 0 22px;
+        border: 0;
+        border-radius: 999px;
+        font-weight: 700;
+        cursor: pointer;
+        background: var(--green);
+        color: #fff;
+        transition: opacity 0.2s;
+      }
+      .btn:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .btn.ghost {
+        border: 1.5px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+      }
+
+      /* Al final: lo que sigue. */
+      .next-up {
+        display: grid;
+        gap: 10px;
+        padding: 16px 18px;
+        border-radius: 18px;
+        background: var(--paper);
+      }
+      .next-up p {
+        font-size: 0.95rem;
+        line-height: 1.45;
+        color: var(--soft);
+      }
+      .next-up b {
+        color: var(--ink);
+      }
+      .path {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+      }
+      .path li {
+        display: grid;
+        grid-template-columns: 30px 1fr;
+        gap: 10px;
+        align-items: baseline;
+        font-weight: 700;
+      }
+      .path li span {
+        font-size: 0.8rem;
+        color: var(--green);
+        font-variant-numeric: tabular-nums;
+      }
+      .path small {
+        grid-column: 2;
+        font-weight: 500;
+        font-size: 0.85rem;
+        color: var(--soft);
+      }
+
+      /* La escena del local (de index.html). */
+      .sim {
+        position: relative;
+        margin-top: 14px;
+        height: var(--h);
+        border-radius: 28px;
+        overflow: hidden;
+        isolation: isolate;
+        --px: 0;
+        --py: 0;
+        --stroke: var(--mint);
+        background:
+          linear-gradient(rgba(182, 242, 201, 0.07) 1px, transparent 1px) 0 0 / 28px 28px,
+          linear-gradient(90deg, rgba(182, 242, 201, 0.07) 1px, transparent 1px) 0 0 / 28px 28px,
+          var(--night);
+      }
+      .sim[data-light] {
+        --stroke: var(--green);
+      }
+
+      /* El cielo: de la noche del plano a pleno día. */
+      .sky {
+        position: absolute;
+        inset: 0;
+        transition: opacity 2s ease;
+        opacity: 0;
+      }
+      .sky.s1 {
+        background: linear-gradient(180deg, #b7a6c8 0%, #efc4b2 55%, #fbe1cf 100%);
+      }
+      .sky.s2 {
+        background: linear-gradient(180deg, #f2c6aa 0%, #fbe3d0 50%, #eef6ef 100%);
+      }
+      .sky.s4 {
+        background: linear-gradient(180deg, #c3eadb 0%, #ecf8f1 55%, #ffffff 100%);
+      }
+      .sky[data-on] {
+        opacity: 1;
+      }
+      .sun {
+        position: absolute;
+        left: 32%;
+        width: 300px;
+        height: 300px;
+        margin-left: -150px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 214, 170, 0.95), rgba(255, 214, 170, 0) 68%);
+        top: 78%;
+        opacity: 0;
+        transition:
+          top 2.6s var(--ease),
+          opacity 1.6s ease;
+        transform: translate(calc(var(--px) * 14px), calc(var(--py) * 8px));
+      }
+      .sim[data-sun="1"] .sun {
+        top: 58%;
+        opacity: 0.9;
+      }
+      .sim[data-sun="2"] .sun {
+        top: 20%;
+        opacity: 0.7;
+      }
+      .sim[data-sun="3"] .sun {
+        top: 2%;
+        opacity: 0.45;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0 38% 0 0;
+        display: grid;
+        place-items: center;
+      }
+      .box {
+        position: relative;
+        width: min(100%, var(--h));
+        aspect-ratio: 1;
+      }
+      .box > * {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Lo construido: cada parte se llena de abajo hacia arriba, sobre su propio dibujo. */
+      .piece {
+        clip-path: inset(100% 0 0 0);
+        transition: clip-path 2s var(--rise) var(--wait, 0s);
+      }
+      .piece[data-on] {
+        clip-path: inset(0 0 0 0);
+      }
+      /* La sombra del local llega al borde izquierdo de la imagen: ahí se funde para que no se corte recta. */
+      .pieces {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10%);
+        mask-image: linear-gradient(90deg, transparent 0, #000 10%);
+      }
+      .pieces > * {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      /* Al final sube la imagen terminada, de abajo hacia arriba: con ella llegan las matas y se prende la luz. */
+      .lit {
+        clip-path: inset(100% 0 0 0);
+        transition: clip-path 2.4s var(--rise);
+      }
+      .lit[data-on] {
+        clip-path: inset(0 0 0 0);
+      }
+      /* Cuando ya subió, manda la imagen terminada: las etapas de debajo se retiran. */
+      .pieces[data-lit] .piece {
+        opacity: 0;
+        transition:
+          opacity 0.3s ease 2.6s,
+          clip-path 2s var(--rise);
+      }
+      .glow {
+        background: radial-gradient(40% 30% at 53% 58%, rgba(255, 190, 120, 0.6), transparent 70%);
+        mix-blend-mode: soft-light;
+        opacity: 0;
+        transition: opacity 1.6s ease 0.4s;
+        pointer-events: none;
+      }
+      .glow[data-on] {
+        opacity: 1;
+        transition-delay: 1.6s;
+      }
+
+      .lines {
+        overflow: visible;
+      }
+      /* El piso: cada línea es una recta que se dibuja de un tirón, de lado a lado. */
+      .floor path {
+        fill: none;
+        stroke: var(--stroke);
+        stroke-width: 1.35;
+        stroke-linecap: round;
+        vector-effect: non-scaling-stroke;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        /* Safari pinta un puntito en la punta redonda de un trazo que aún no empieza: escondido hasta su turno. */
+        stroke-opacity: 0;
+        transition:
+          stroke 1.2s ease,
+          opacity 0.6s ease;
+      }
+      .floor[data-s="drawn"] path,
+      .floor[data-s="built"] path {
+        stroke-dashoffset: 0;
+        stroke-opacity: 1;
+        transition:
+          stroke-dashoffset var(--t) linear var(--d),
+          stroke-opacity 0s linear var(--d),
+          stroke 1.2s ease,
+          opacity 0.6s ease;
+      }
+      /* Lo que queda detrás de las matas y del edificio se borra cuando ellos se dibujan, como en el plano. */
+      .lines[data-matas] .floor .hm {
+        opacity: 0;
+        transition: opacity 0.9s ease 0.7s;
+      }
+      .lines[data-edificio] .floor .he {
+        opacity: 0;
+        transition: opacity 1.4s ease 0.5s;
+      }
+      .floor {
+        transition: opacity 1.4s ease 0.9s;
+      }
+      .floor[data-s="built"] {
+        opacity: 0;
+      }
+
+      /* Las matas y el edificio: es el dibujo original del plano. Los trazos (en la máscara) lo van destapando como un lápiz. */
+      .mk path {
+        fill: none;
+        stroke: #fff;
+        stroke-width: 11;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        /* Igual que el piso: sin el puntito de Safari antes de su turno. */
+        stroke-opacity: 0;
+      }
+      .mk[data-s="drawn"] path,
+      .mk[data-s="built"] path {
+        stroke-dashoffset: 0;
+        stroke-opacity: 1;
+        transition:
+          stroke-dashoffset var(--t) ease-out var(--d),
+          stroke-opacity 0s linear var(--d);
+      }
+      /* Al terminar de trazarse, queda con su dibujo completo, sin depender de los trazos. */
+      .part .full {
+        opacity: 0;
+      }
+      .part[data-s="drawn"] .full,
+      .part[data-s="built"] .full {
+        opacity: 1;
+        transition: opacity 0.5s ease var(--total);
+      }
+      /* Cuando ya está construido, su dibujo se retira. */
+      .part {
+        transition: opacity 1.4s ease var(--fade, 0.9s);
+      }
+      .part[data-s="built"] {
+        opacity: 0;
+      }
+      /* Sobre el cielo claro, el dibujo pasa de menta a verde oscuro. */
+      .ink {
+        transition: opacity 1.2s ease;
+      }
+      .ink-verde {
+        opacity: 0;
+      }
+      .sim[data-light] .ink-verde {
+        opacity: 1;
+      }
+      .sim[data-light] .ink-menta {
+        opacity: 0;
+      }
+
+      /* El aviso: el nombre va en el plano exacto del tablero (medido en la imagen: 32,2 % de ancho, inclinado 15°). Se
+     funde con el tablero (multiplicar), así toma su luz y su sombra y se ve puesto ahí, no pegado encima. */
+      .box > .sign {
+        inset: auto;
+        left: 42.1%;
+        top: 20.2%;
+        width: 32.2%;
+        height: 9.4%;
+        display: grid;
+        place-items: center;
+        align-content: center;
+        transform: skewY(-15deg);
+        transform-origin: right top;
+        mix-blend-mode: multiply;
+        pointer-events: none;
+      }
+      .sign-text {
+        display: inline-block;
+        font-weight: 800;
+        letter-spacing: 0.045em;
+        line-height: 1.04;
+        text-align: center;
+        text-transform: uppercase;
+        color: #0b4d38;
+        text-shadow: 0 0.035em 0 rgba(7, 81, 58, 0.22);
+        white-space: nowrap;
+      }
+      /* Debajo del nombre, «S.A.S.», en pequeño y espaciado, como en el aviso de la app. */
+      .sign-sub {
+        font-weight: 700;
+        letter-spacing: 0.24em;
+        line-height: 1;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: #0b4d38;
+        opacity: 0.85;
+      }
+      .sign-sub:empty {
+        display: none;
+      }
+      .sign-sub[data-reveal] {
+        animation: ch-reveal 0.9s var(--ease) var(--after, 0s) both;
+      }
+      /*
+       * La bandera con la ciudad: un asta parada en el techo, detrás del extremo derecho del aviso (medido en
+       * la imagen), y la tela hacia la derecha, en el mismo plano del aviso (inclinada 15°), sobre el cielo.
+       * Primero sube el asta y después se despliega la tela; luego ondea suave (solo se mueve, no se repinta).
+       */
+      .box > .flag {
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .box > .flag[data-on] {
+        opacity: 1;
+      }
+      .flag-pole {
+        position: absolute;
+        left: 72.8%;
+        top: 3.6%;
+        width: 0.5%;
+        height: 14.4%;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #2c3330, #a9b3ae 45%, #3b4440);
+        transform-origin: 50% 100%;
+      }
+      .flag-pole::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: -0.55%;
+        width: 260%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #f3ead2, #b9a774 70%);
+        transform: translate(-50%, -60%);
+      }
+      .flag-cloth {
+        position: absolute;
+        left: 73.2%;
+        top: 4.4%;
+        width: 15.5%;
+        height: 6.2%;
+        transform: skewY(-15deg);
+        transform-origin: 0 0;
+      }
+      .flag-fabric {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 0 4px 4px 0;
+        background: linear-gradient(180deg, #17805a, #0b5c3f);
+        box-shadow: 0 0.5em 1em rgba(0, 0, 0, 0.16);
+        transform-origin: 0 50%;
+        animation: flag-wave 3.2s ease-in-out infinite alternate;
+      }
+      /* Los pliegues de la tela: franjas de luz y sombra que corren hacia la punta. */
+      .flag-fabric::after {
+        content: "";
+        position: absolute;
+        inset: 0 -100% 0 0;
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.1) 0 12%,
+          rgba(0, 0, 0, 0.12) 25%,
+          rgba(255, 255, 255, 0.1) 38% 50%
+        );
+        animation: flag-folds 3.2s linear infinite;
+      }
+      .flag-text {
+        position: relative;
+        z-index: 1;
+        padding-left: 0.14em;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        line-height: 1;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: #b6f2c9;
+      }
+      .flag[data-anim] .flag-pole {
+        animation: pole-up 0.55s var(--ease) var(--after, 0s) both;
+      }
+      .flag[data-anim] .flag-cloth {
+        animation: unfurl 0.8s var(--ease) calc(var(--after, 0s) + 0.35s) both;
+      }
+      @keyframes pole-up {
+        from {
+          transform: scaleY(0);
+        }
+      }
+      @keyframes unfurl {
+        from {
+          transform: skewY(-15deg) scaleX(0);
+        }
+      }
+      @keyframes flag-wave {
+        to {
+          transform: scaleX(0.95) skewY(2deg);
+        }
+      }
+      @keyframes flag-folds {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      /* Las letras del nombre: cada palabra no se parte; entre palabras sí puede bajar de renglón. */
+      .sign-text .w {
+        display: inline-block;
+        white-space: nowrap;
+      }
+      .sign-text .ch {
+        display: inline-block;
+      }
+      /* Mientras se escribe, cada letra nueva llega desenfocada y se asienta en su sitio. Sin cursor. */
+      .sign-text .ch[data-new] {
+        animation: ch-in 0.45s var(--ease) both;
+      }
+      @keyframes ch-in {
+        from {
+          opacity: 0;
+          filter: blur(0.12em);
+          transform: translateY(0.22em) scale(0.9);
+        }
+      }
+      /* Al final, el nombre se revela de izquierda a derecha, letra por letra, como un aviso que se prende. */
+      .sign-text[data-reveal] .ch {
+        animation: ch-reveal 0.9s var(--ease) calc(var(--i) * 70ms) both;
+      }
+      @keyframes ch-reveal {
+        0% {
+          opacity: 0;
+          filter: blur(0.2em);
+          transform: translateY(0.3em);
+          color: #3fae7f;
+        }
+        60% {
+          opacity: 1;
+          filter: blur(0);
+          transform: none;
+          color: #3fae7f;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sign-text .ch {
+          animation: none !important;
+        }
+      }
+
+      .sim {
+        order: -1;
+        margin-top: 0;
+        height: auto;
+        min-height: 560px;
+        border-radius: 24px;
+      }
+      .scene {
+        inset: 0;
+      }
+
+      /* La cédula de la empresa, arriba a la izquierda del local: se llena con cada respuesta. */
+      .card-id {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        z-index: 5;
+        width: min(300px, calc(100% - 40px));
+        padding: 16px 18px 18px;
+        border-radius: 18px;
+        background: var(--green);
+        color: #fff;
+        box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.55);
+      }
+      .card-k {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--mint);
+      }
+      .card-name {
+        margin-top: 4px;
+        font-size: 1.3rem;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        overflow-wrap: anywhere;
+      }
+      .card-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 12px;
+        min-height: 26px;
+      }
+      .card-chips span {
+        padding: 3px 10px;
+        border: 1px solid rgba(182, 242, 201, 0.5);
+        border-radius: 999px;
+        font-size: 0.78rem;
+        color: var(--mint);
+      }
+      .card-chips span[data-new] {
+        animation: chip 0.45s var(--ease) both;
+      }
+      .card-chips em {
+        font-style: normal;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.55);
+      }
+      @keyframes chip {
+        from {
+          opacity: 0;
+          transform: scale(0.6);
+        }
+      }
+
+      /*
+       * En el celular la entrada es una app: arriba el local, siempre a la vista, construyéndose con cada
+       * respuesta; debajo solo la pregunta de ahora (lo respondido en renglones cortos) y los botones fijos
+       * abajo. La página no se mueve: lo que no cabe se desliza dentro del panel.
+       */
+      @media (max-width: 960px) {
+        html,
+        body {
+          height: 100%;
+          overflow: hidden;
+        }
+        :root {
+          --h: min(34svh, 92vw);
+        }
+        .top {
+          gap: 12px;
+        }
+        .meter {
+          max-width: none;
+        }
+        .app {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          height: calc(100svh - var(--top));
+          padding: 10px 12px 12px;
+        }
+        .sim {
+          order: -1;
+          flex: none;
+          min-height: 0;
+          height: calc(var(--h) + 50px);
+          border-radius: 20px;
+        }
+        .scene {
+          inset: 0 0 50px 0;
+        }
+        .card-id {
+          top: auto;
+          bottom: 8px;
+          left: 8px;
+          right: 8px;
+          width: auto;
+          display: flex;
+          flex-wrap: nowrap;
+          align-items: center;
+          gap: 8px;
+          padding: 8px 12px;
+          border-radius: 13px;
+          overflow: hidden;
+        }
+        .card-k {
+          display: none;
+        }
+        .card-name {
+          flex: none;
+          margin: 0;
+          font-size: 0.98rem;
+        }
+        .card-chips {
+          flex-wrap: nowrap;
+          margin: 0;
+          min-height: 0;
+          overflow: hidden;
+        }
+        .card-chips span,
+        .card-chips em {
+          flex: none;
+          font-size: 0.74rem;
+        }
+        .flow {
+          flex: 1;
+          min-height: 0;
+          gap: 14px;
+          padding: 16px 16px 0;
+          overflow-y: auto;
+          overflow-x: hidden;
+          border-radius: 20px;
+          scrollbar-width: none;
+        }
+        .flow h1 {
+          font-size: 1.55rem;
+        }
+        .lead {
+          font-size: 0.95rem;
+        }
+        /* Solo lo respondido y la pregunta de ahora; lo que falta, en el saludo. */
+        .flow:not([data-k="0"]) .step[data-state="next"] {
+          display: none;
+        }
+        .step {
+          grid-template-columns: 26px minmax(0, 1fr);
+          column-gap: 10px;
+          padding: 8px 0;
+        }
+        .dot {
+          width: 26px;
+          height: 26px;
+        }
+        .step-label {
+          line-height: 26px;
+          font-size: 0.95rem;
+        }
+        .step-row {
+          min-height: 26px;
+          min-width: 0;
+        }
+        .step-answer {
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .step-body {
+          min-width: 0;
+          gap: 10px;
+        }
+        .step-body h2 {
+          font-size: 1.3rem;
+        }
+        .why {
+          font-size: 0.88rem;
+        }
+        .two-names,
+        .two-names > *,
+        .namefield {
+          min-width: 0;
+          max-width: 100%;
+        }
+        .namefield input {
+          height: 50px;
+          font-size: 1.05rem;
+        }
+        .choices {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 8px;
+        }
+        .choice {
+          padding: 10px 12px;
+        }
+        .choices.compact {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .choices.compact .choice b {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .next-up {
+          padding: 12px 14px;
+        }
+        /* Los botones, fijos abajo del panel. */
+        .nav {
+          position: sticky;
+          bottom: 0;
+          z-index: 2;
+          margin: auto -16px 0;
+          padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+          background: var(--panel);
+        }
+        .nav-buttons {
+          flex: 1;
+          justify-content: flex-end;
+        }
+        .nav small {
+          display: none;
+        }
+      }
+      /*
+       * La tablet acostada (961 a 1200 px): el panel de las preguntas un poco más angosto y el local con aire
+       * a los lados, para que el piso no toque los bordes de su tarjeta.
+       */
+      @media (min-width: 961px) and (max-width: 1200px) {
+        .app {
+          grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+          gap: 20px;
+        }
+        .box {
+          width: min(88%, var(--h));
+        }
+        /* Las ciudades en dos columnas: en tres, «Bucaramanga» no cabe. */
+        .choices.compact {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      /* La tablet parada: el local más bajito, para que la pregunta tenga el espacio. */
+      @media (min-width: 641px) and (max-width: 960px) {
+        :root {
+          --h: min(27svh, 60vw);
+        }
+        .app {
+          padding: 14px 20px 20px;
+          gap: 14px;
+        }
+        .flow {
+          padding: 22px 24px 0;
+        }
+        .nav {
+          margin: auto -24px 0;
+          padding-left: 24px;
+          padding-right: 24px;
+        }
+      }
+      /*
+       * El celular (Camilo, 13 de noviembre de 2026: «se ve muy grande en teléfono»): la barra, el local, la
+       * letra, las tarjetas y los botones a la medida de una mano, y la pregunta de ahora a todo lo ancho,
+       * sin la sangría del número.
+       */
+      @media (max-width: 640px) {
+        :root {
+          --top: 54px;
+          --h: min(26svh, 70vw);
+        }
+        .account,
+        .meter-k {
+          display: none;
+        }
+        .theme {
+          margin-left: 0;
+          width: 34px;
+          height: 34px;
+        }
+        .theme svg {
+          width: 16px;
+          height: 16px;
+        }
+        .logo svg {
+          height: 24px;
+        }
+        .meter-bars i {
+          height: 4px;
+        }
+        .app {
+          gap: 8px;
+          padding: 8px 10px 10px;
+        }
+        .sim {
+          height: calc(var(--h) + 42px);
+          border-radius: 18px;
+        }
+        .scene {
+          inset: 0 0 42px 0;
+        }
+        .card-id {
+          bottom: 6px;
+          left: 6px;
+          right: 6px;
+          padding: 6px 10px;
+          border-radius: 11px;
+        }
+        .card-name {
+          font-size: 0.88rem;
+        }
+        .card-chips span,
+        .card-chips em {
+          padding: 2px 8px;
+          font-size: 0.7rem;
+        }
+        .flow {
+          gap: 12px;
+          padding: 14px 14px 0;
+          border-radius: 18px;
+        }
+        .eyebrow {
+          font-size: 0.78rem;
+        }
+        .flow h1 {
+          font-size: 1.3rem;
+        }
+        .lead {
+          font-size: 0.88rem;
+          line-height: 1.45;
+        }
+        .step {
+          grid-template-columns: 22px minmax(0, 1fr);
+          column-gap: 10px;
+          padding: 7px 0;
+        }
+        .dot {
+          width: 22px;
+          height: 22px;
+          font-size: 0.72rem;
+          border-width: 1.25px;
+        }
+        .dot svg {
+          width: 12px;
+          height: 12px;
+        }
+        .step[data-state="now"] .dot {
+          box-shadow: 0 0 0 3px rgba(7, 81, 58, 0.1);
+        }
+        .step-row {
+          min-height: 22px;
+        }
+        .step-label {
+          line-height: 22px;
+          font-size: 0.88rem;
+        }
+        .step-answer {
+          font-size: 0.82rem;
+        }
+        .step-hint {
+          font-size: 0.8rem;
+        }
+        /* La pregunta de ahora usa todo el ancho: debajo del número, no al lado. */
+        .step-body {
+          grid-column: 1 / -1;
+          gap: 9px;
+          margin-top: 8px;
+        }
+        .step-body h2 {
+          font-size: 1.12rem;
+          line-height: 1.15;
+        }
+        .why {
+          font-size: 0.82rem;
+          line-height: 1.4;
+        }
+        .choices {
+          gap: 7px;
+        }
+        .choice {
+          grid-template-columns: 30px minmax(0, 1fr);
+          gap: 10px;
+          padding: 9px 11px;
+          border-radius: 13px;
+        }
+        .ico {
+          width: 30px;
+          height: 30px;
+          border-radius: 9px;
+        }
+        .ico svg {
+          width: 16px;
+          height: 16px;
+        }
+        .choice b {
+          font-size: 0.92rem;
+        }
+        .choice small {
+          font-size: 0.78rem;
+          line-height: 1.3;
+        }
+        .choices.compact {
+          gap: 6px;
+        }
+        .choices.compact .choice {
+          padding: 7px 10px;
+          border-radius: 11px;
+        }
+        .choices.compact .choice small {
+          font-size: 0.7rem;
+        }
+        .choices.compact .choice.wide {
+          grid-template-columns: 26px minmax(0, 1fr);
+        }
+        .choices.compact .choice.wide .ico {
+          width: 26px;
+          height: 26px;
+        }
+        .muni-field input {
+          height: 42px;
+          font-size: 0.95rem;
+        }
+        .muni {
+          padding: 8px 10px;
+        }
+        .namefield input {
+          height: 44px;
+          font-size: 0.98rem;
+        }
+        .next-up {
+          padding: 10px 12px;
+        }
+        .next-up p,
+        .path small {
+          font-size: 0.82rem;
+        }
+        .nav {
+          margin: auto -14px 0;
+          padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+        }
+        .btn {
+          height: 42px;
+          padding: 0 18px;
+          font-size: 0.92rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition-duration: 0s !important;
+          transition-delay: 0s !important;
+          animation: none !important;
+        }
+      }
+
+      /* ── Para la demostración: solo la escena, oscura y con el cielo café ── */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+      header,
+      .flow,
+      .card-id {
+        display: none !important;
+      }
+      .app {
+        display: block !important;
+        height: 100%;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+      }
+      .sim {
+        position: absolute !important;
+        inset: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        border-radius: 26px;
+      }
+      .scene {
+        inset: 0 !important;
+      }
+      .box {
+        width: min(100%, 100vh) !important;
+      }
+      :root[data-theme="dark"] .sky.s1 {
+        background: linear-gradient(180deg, #2b2118 0%, #4a3521 55%, #2a2219 100%);
+      }
+      :root[data-theme="dark"] .sky.s2 {
+        background: linear-gradient(180deg, #5a4125 0%, #3b2e1f 50%, #1d241d 100%);
+      }
+      :root[data-theme="dark"] .sky.s4 {
+        background: linear-gradient(180deg, #3d3019 0%, #1e2a1f 55%, #0d1a15 100%);
+      }
+      .sun {
+        background: radial-gradient(circle, rgba(233, 196, 106, 0.85), rgba(233, 196, 106, 0) 68%) !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <span class="logo"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="678 322 2739 853"
+          aria-hidden="true"
+          fill="currentColor"
+        >
+          <g transform="translate(450.56 158.4) scale(0.78)">
+            <path
+              d="M102.000,415.639 C102.000,413.407 115.392,382.398 126.325,359.313 C144.389,321.170 161.009,292.666 179.857,267.500 C190.787,252.906 213.120,230.974 226.500,221.695 C243.468,209.927 242.862,210.857 233.000,211.739 C190.165,215.573 150.871,205.312 113.000,180.403 C84.962,161.961 58.883,134.908 36.478,101.024 C19.715,75.672 5.710,43.183 3.369,24.219 L2.717,18.938 L14.109,24.917 C37.081,36.975 75.368,50.999 134.500,69.016 C228.555,97.674 256.888,109.077 280.220,127.667 C297.113,141.127 309.218,156.473 318.136,175.736 C327.439,195.830 329.719,216.800 324.698,236.078 C318.223,260.932 299.550,285.681 268.532,310.520 C251.878,323.855 226.635,340.828 183.000,368.027 C174.475,373.341 161.387,381.522 153.915,386.206 C139.419,395.294 117.199,408.636 107.750,413.927 C103.382,416.373 102.000,416.784 102.000,415.639 Z M1620.285,404.043 C1609.801,401.250 1592.786,393.800 1588.750,390.236 C1587.787,389.386 1587.000,387.745 1587.000,386.590 C1587.000,383.689 1604.444,344.753 1606.256,343.610 C1607.310,342.946 1609.812,343.987 1615.143,347.310 C1624.574,353.188 1629.763,355.000 1637.166,355.000 C1644.810,355.000 1649.960,352.390 1654.483,346.226 C1658.524,340.719 1665.231,325.630 1665.252,322.000 C1665.265,319.790 1661.450,311.401 1640.086,266.655 C1624.331,233.658 1605.179,194.346 1592.913,169.826 C1585.261,154.529 1579.000,141.384 1579.000,140.614 C1579.000,139.844 1579.712,138.941 1580.582,138.607 C1581.452,138.273 1594.416,138.000 1609.391,138.000 C1629.626,138.000 1637.041,138.321 1638.268,139.250 C1639.175,139.938 1645.162,152.200 1651.573,166.500 C1657.983,180.800 1666.052,198.800 1669.505,206.500 C1686.098,243.505 1691.910,256.243 1692.448,256.781 C1693.790,258.123 1693.426,258.937 1714.215,208.000 C1719.714,194.525 1727.997,173.825 1732.620,162.000 C1737.244,150.175 1741.781,139.938 1742.704,139.250 C1743.954,138.319 1751.612,138.000 1772.723,138.000 C1797.131,138.000 1801.144,138.210 1801.645,139.517 C1801.965,140.351 1799.292,147.439 1795.705,155.267 C1779.388,190.875 1752.421,254.005 1728.326,313.000 C1720.352,332.525 1711.644,353.000 1708.976,358.500 C1699.835,377.342 1690.886,388.588 1678.368,396.960 C1667.668,404.116 1660.397,406.198 1644.500,406.656 C1632.569,407.000 1630.577,406.785 1620.285,404.043 Z M954.882,331.931 C931.913,328.555 911.169,318.799 895.633,304.064 C865.941,275.905 857.865,223.739 877.270,185.452 C885.741,168.739 903.158,152.099 919.773,144.846 C949.741,131.761 981.760,131.898 1008.500,145.225 C1034.616,158.241 1052.380,185.506 1057.021,219.698 C1058.596,231.299 1057.938,243.491 1055.610,245.818 C1054.080,247.349 1048.038,247.545 988.215,248.000 L922.500,248.500 L922.848,251.000 C924.178,260.559 935.742,274.284 947.000,279.665 C967.042,289.245 988.230,286.536 1005.002,272.250 C1007.101,270.462 1009.240,269.000 1009.756,269.000 C1010.272,269.000 1018.188,273.958 1027.347,280.017 C1039.529,288.077 1044.000,291.564 1044.000,293.006 C1044.000,294.091 1041.609,297.796 1038.687,301.239 C1024.292,318.201 1004.528,329.306 984.000,331.966 C975.191,333.108 962.790,333.093 954.882,331.931 Z M1005.605,207.774 C1003.065,195.077 990.731,183.436 975.500,179.361 C956.975,174.405 934.098,183.381 925.638,198.923 C922.540,204.616 920.877,209.544 921.758,210.425 C922.074,210.741 941.215,211.000 964.292,211.000 L1006.250,211.000 L1005.605,207.774 Z M1439.000,332.370 C1423.151,330.515 1405.992,323.534 1397.721,315.576 C1387.087,305.345 1380.693,290.874 1379.027,273.265 C1378.541,268.119 1378.389,249.756 1378.690,232.458 C1378.991,215.160 1378.918,197.180 1378.529,192.504 L1377.820,184.000 L1367.410,184.000 C1352.415,184.000 1353.000,184.933 1353.000,161.000 C1353.000,137.070 1352.418,138.000 1367.393,138.000 C1375.948,138.000 1377.893,137.720 1378.393,136.418 C1378.727,135.548 1379.000,126.784 1379.000,116.941 C1379.000,95.772 1378.160,97.113 1393.000,94.587 C1398.225,93.697 1408.569,91.892 1415.986,90.576 C1425.025,88.971 1430.047,88.490 1431.218,89.117 C1432.792,89.959 1432.990,92.389 1433.232,113.776 L1433.500,137.500 L1458.099,138.000 C1476.894,138.382 1483.087,138.824 1484.349,139.872 C1485.782,141.063 1486.000,143.857 1486.000,161.000 C1486.000,178.143 1485.782,180.937 1484.349,182.128 C1483.087,183.176 1476.894,183.618 1458.099,184.000 L1433.500,184.500 L1433.503,224.000 C1433.506,268.164 1433.726,269.961 1439.869,276.104 C1446.285,282.520 1455.353,283.609 1467.739,279.451 C1473.953,277.366 1475.562,277.139 1476.598,278.201 C1478.367,280.015 1490.255,318.892 1489.579,320.653 C1488.793,322.702 1477.813,327.619 1469.000,329.869 C1461.443,331.797 1445.482,333.128 1439.000,332.370 Z M548.585,329.934 C546.982,329.467 545.302,328.503 544.851,327.792 C544.400,327.082 544.024,271.332 544.015,203.905 L544.000,81.310 L546.103,79.405 C548.021,77.668 550.252,77.472 571.450,77.185 C589.017,76.947 595.447,77.191 597.776,78.185 C600.038,79.150 605.933,86.418 619.934,105.500 C684.648,193.703 694.630,207.000 696.129,207.000 C696.920,207.000 755.919,128.792 781.953,93.230 C790.740,81.229 792.965,78.794 795.950,77.912 C798.125,77.269 808.346,76.986 822.332,77.181 C843.577,77.478 845.263,77.635 846.582,79.441 C847.788,81.092 848.000,99.760 848.000,204.120 C848.000,339.606 848.514,329.258 841.718,330.518 C835.929,331.591 794.015,330.258 792.440,328.950 C791.211,327.930 790.998,316.975 790.989,254.128 C790.979,184.344 790.704,173.000 789.023,173.000 C787.767,173.000 761.326,207.040 726.634,253.317 C715.659,267.957 707.834,277.493 706.325,278.067 C703.583,279.109 691.737,279.304 688.230,278.365 C686.899,278.008 683.391,274.186 679.751,269.128 C654.573,234.140 606.005,173.139 603.250,173.044 C602.260,173.009 602.000,189.012 602.000,249.845 L602.000,326.690 L599.896,328.595 C597.964,330.343 595.889,330.512 574.646,330.641 C561.915,330.719 550.188,330.401 548.585,329.934 Z M1080.500,330.325 C1075.876,329.183 1076.000,331.819 1076.000,234.381 L1076.000,142.145 L1078.697,140.023 C1081.302,137.975 1082.218,137.912 1105.279,138.201 C1127.579,138.480 1129.258,138.629 1130.582,140.441 C1131.782,142.083 1132.000,156.571 1132.000,234.536 L1132.000,326.690 L1129.897,328.595 C1127.972,330.339 1125.886,330.513 1105.147,330.660 C1092.691,330.748 1081.600,330.597 1080.500,330.325 Z M1164.315,330.042 C1163.114,329.531 1161.651,328.217 1161.065,327.122 C1160.334,325.755 1160.000,296.629 1160.000,234.201 C1160.000,143.722 1160.010,143.257 1162.073,140.635 L1164.145,138.000 L1186.850,138.000 C1215.140,138.000 1214.000,137.501 1214.000,149.890 C1214.000,154.717 1214.292,158.958 1214.648,159.315 C1215.005,159.671 1218.354,157.079 1222.090,153.554 C1234.303,142.032 1254.951,134.051 1272.640,134.013 C1286.331,133.984 1302.278,138.473 1313.640,145.555 C1326.561,153.608 1336.184,166.718 1341.138,183.016 C1343.392,190.433 1343.416,191.110 1343.757,258.549 L1344.101,326.598 L1341.946,328.549 C1339.936,330.369 1338.188,330.500 1315.932,330.500 C1294.366,330.500 1291.901,330.328 1290.287,328.715 C1288.623,327.053 1288.466,322.852 1288.000,267.715 C1287.510,209.676 1287.457,208.407 1285.339,203.824 C1282.285,197.216 1275.840,190.627 1269.727,187.863 C1265.350,185.884 1262.875,185.500 1254.500,185.503 C1245.362,185.505 1243.927,185.776 1237.849,188.654 C1229.409,192.649 1223.651,198.406 1219.651,206.849 L1216.500,213.500 L1216.000,270.215 C1215.535,322.929 1215.374,327.057 1213.715,328.715 C1212.122,330.308 1209.492,330.525 1189.215,330.735 C1176.722,330.865 1165.517,330.553 1164.315,330.042 Z M1518.024,330.106 C1512.832,329.620 1511.345,329.090 1510.524,327.435 C1509.841,326.058 1509.500,281.994 1509.501,195.220 C1509.501,71.679 1509.592,64.979 1511.285,63.285 C1512.880,61.688 1515.613,61.469 1537.284,61.204 C1557.318,60.959 1561.845,61.161 1563.500,62.373 C1565.480,63.824 1565.503,65.146 1565.761,194.795 C1566.016,322.662 1565.977,325.807 1564.101,328.126 C1562.209,330.465 1561.905,330.502 1543.340,330.606 C1532.978,330.665 1521.586,330.440 1518.024,330.106 Z M345.738,206.910 C344.747,186.538 337.397,165.762 324.234,146.122 C314.364,131.395 294.983,113.520 280.735,106.002 C278.131,104.628 276.000,102.923 276.000,102.213 C276.000,100.559 286.410,84.973 294.843,74.000 C335.039,21.702 373.629,-0.990 414.041,3.907 C426.893,5.465 438.525,8.805 452.000,14.806 L462.500,19.482 L507.000,20.176 C549.844,20.844 559.000,21.337 559.000,22.980 C559.000,23.399 555.737,24.059 551.750,24.446 C533.363,26.234 501.644,33.018 487.589,38.169 C467.165,45.654 452.998,54.893 436.500,71.487 C417.462,90.635 407.378,106.159 380.300,158.000 C371.538,174.775 362.105,192.325 359.338,197.000 C356.571,201.675 353.147,207.525 351.729,210.000 C346.291,219.494 346.352,219.526 345.738,206.910 Z M1094.353,116.999 C1086.804,114.533 1079.018,107.866 1075.209,100.608 C1072.916,96.238 1072.526,94.268 1072.514,86.979 C1072.501,79.345 1072.843,77.760 1075.800,71.755 C1087.781,47.418 1121.508,47.678 1134.122,72.205 C1137.419,78.616 1137.841,89.789 1135.065,97.147 C1128.951,113.346 1110.583,122.303 1094.353,116.999 Z"
+              transform="translate(286.72 204.173) scale(1.9515568)"
+              fill-rule="evenodd"
+            ></path>
+            <path
+              d="M165 0H1109V196H393V655H1053V850H393V1294H1103V1490H165Z"
+              transform="translate(1524.8755 1300) scale(0.119628906 -0.119628906)"
+            ></path>
+            <path
+              d="M165 0H387V802C387 916 382 1107 378 1263C435 1079 494 892 528 802L837 0H1032L1337 802C1371 895 1433 1087 1486 1268C1483 1102 1478 912 1478 802V0H1705V1490H1367L1047 635C1018 553 971 387 936 254C902 390 855 555 826 635L501 1490H165Z"
+              transform="translate(1777.6172 1300) scale(0.119628906 -0.119628906)"
+            ></path>
+            <path
+              d="M165 0H393V522H697C1043 522 1215 731 1215 1006C1215 1281 1044 1490 699 1490H165ZM393 715V1295H673C894 1295 984 1174 984 1006C984 838 894 715 675 715Z"
+              transform="translate(2106.2036 1300) scale(0.119628906 -0.119628906)"
+            ></path>
+            <path
+              d="M165 0H393V563H697C701 563 706 563 710 563L1012 0H1271L943 602C1124 670 1215 822 1215 1022C1215 1297 1044 1490 699 1490H165ZM393 758V1295H673C893 1295 984 1190 984 1022C984 855 893 758 675 758Z"
+              transform="translate(2368.396 1300) scale(0.119628906 -0.119628906)"
+            ></path>
+            <path
+              d="M165 0H1109V196H393V655H1053V850H393V1294H1103V1490H165Z"
+              transform="translate(2632.1436 1300) scale(0.119628906 -0.119628906)"
+            ></path>
+            <path
+              d="M665 -25C1015 -25 1217 159 1217 412C1217 681 978 783 788 832L643 870C529 900 375 953 375 1094C375 1220 489 1312 670 1312C839 1312 960 1234 975 1098H1197C1190 1335 981 1510 675 1510C375 1510 147 1339 147 1081C147 877 291 752 535 687L709 639C869 596 992 545 992 415C992 271 853 175 664 175C492 175 348 251 335 414H106C120 142 330 -25 665 -25Z"
+              transform="translate(2884.8853 1300) scale(0.119628906 -0.119628906)"
+            ></path>
+            <path
+              d="M51 0H298L431 393H1017L1154 0H1401L861 1490H581ZM496 583 579 829C616 943 662 1098 720 1311C779 1100 824 948 864 829L950 583Z"
+              transform="translate(3148.1543 1300) scale(0.119628906 -0.119628906)"
+            ></path>
+            <path
+              d="M665 -25C1015 -25 1217 159 1217 412C1217 681 978 783 788 832L643 870C529 900 375 953 375 1094C375 1220 489 1312 670 1312C839 1312 960 1234 975 1098H1197C1190 1335 981 1510 675 1510C375 1510 147 1339 147 1081C147 877 291 752 535 687L709 639C869 596 992 545 992 415C992 271 853 175 664 175C492 175 348 251 335 414H106C120 142 330 -25 665 -25Z"
+              transform="translate(3426.8555 1300) scale(0.119628906 -0.119628906)"
+            ></path>
+          </g></svg
+      ></span>
+      <div class="meter" aria-live="polite">
+        <span class="meter-k" id="meterk">Etapa 1 · Nacer</span>
+        <span class="meter-bars" id="meter"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <button class="theme" id="theme" aria-label="Cambiar entre modo claro y oscuro">
+        <svg
+          class="t-sun"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+          />
+        </svg>
+        <svg
+          class="t-moon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+        </svg>
+      </button>
+      <p class="account" id="account">¿Ya tienes cuenta? <a href="#">Ingresa</a></p>
+    </header>
+    <main class="app">
+      <section class="flow" id="flow" aria-live="polite"></section>
+      <section class="sim" id="sim" aria-label="Tu local, armándose con tus respuestas">
+        <div class="sky s1" id="s1"></div>
+        <div class="sky s2" id="s2"></div>
+        <div class="sky s4" id="s4"></div>
+        <div class="sun"></div>
+        <aside class="card-id" aria-label="La cédula de tu empresa">
+          <p class="card-k" id="cardk">La cédula de tu empresa</p>
+          <p class="card-name" id="cardname">Tu empresa S.A.S.</p>
+          <p class="card-chips" id="cardchips"></p>
+        </aside>
+        <div class="scene">
+          <div class="box">
+            <div class="pieces" id="pieces">
+              <img class="piece" data-part="piso" src="p-piso.webp" alt="" />
+              <img
+                class="piece"
+                data-part="estructura"
+                src="p-estructura.webp"
+                alt=""
+                style="--wait: 0.5s"
+              />
+              <img class="piece" data-part="edificio" src="p-fachada.webp" alt="" />
+              <img
+                class="piece"
+                data-part="edificio"
+                src="p-aviso.webp"
+                alt=""
+                style="--wait: 0.9s"
+              />
+              <img class="lit" id="lit" src="p-final.webp" alt="" />
+            </div>
+            <span class="glow" id="glow"></span>
+            <svg class="lines" id="lines" viewBox="0 0 1024 1024" aria-hidden="true">
+              <defs id="defs"></defs>
+              <g class="floor" id="floor" data-part="piso" data-s="none"></g>
+            </svg>
+            <span class="sign" id="sign"
+              ><span class="sign-text" id="signtext"></span
+              ><span class="sign-sub" id="signsub"></span
+            ></span>
+            <span class="flag" id="flag" aria-hidden="true"
+              ><i class="flag-pole"></i
+              ><span class="flag-cloth"
+                ><span class="flag-fabric"
+                  ><span class="flag-text" id="flagtext"></span></span></span
+            ></span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      // El nombre de ejemplo, el mismo de la portada. El de verdad lo escribe la persona en la última pregunta.
+      const EXAMPLE = "Hilo Rojo";
+      let company = "";
+      // Cuánto tarda en trazarse cada dibujo (segundos entre el primer trazo y el último).
+      const SPREAD = { piso: 1.9, matas: 1.6, edificio: 2.8 };
+      const LINE = 0.55; // lo que tarda una línea del piso en cruzar de lado a lado
+      // En cada paso: qué se dibuja (d) y qué queda construido (b). Primero el plano entero; después se construye:
+      // el piso con la estructura (su sombra ya viene en el piso), luego la fachada y el aviso, y al final las matas y la luz.
+      const STEPS = [
+        {
+          count: "Antes de empezar",
+          q: "Hola. Aquí va a quedar tu empresa.",
+          opts: [],
+          next: "Empezar paso a paso",
+          d: ["piso"],
+          b: [],
+        },
+        {
+          count: "1 de 4",
+          q: "¿Vas sola o con socios?",
+          opts: ["Sola", "Con socios"],
+          next: "Siguiente",
+          d: ["matas"],
+          b: [],
+        },
+        {
+          count: "2 de 4",
+          q: "¿Qué vas a vender?",
+          opts: ["Servicios", "Productos", "Comida", "Otra cosa"],
+          next: "Siguiente",
+          d: ["edificio"],
+          b: [],
+        },
+        {
+          count: "3 de 4",
+          q: "¿En qué ciudad?",
+          opts: ["Medellín", "Bogotá", "Cali", "Otra"],
+          next: "Siguiente",
+          d: [],
+          b: ["piso", "estructura"],
+          sky: 1,
+          sun: 1,
+          light: true,
+        },
+        {
+          count: "4 de 4",
+          q: "¿Cómo se va a llamar?",
+          opts: [],
+          name: true,
+          next: "Levantarla",
+          d: [],
+          b: ["piso", "estructura", "edificio"],
+          sky: 2,
+          sun: 2,
+          light: true,
+        },
+        {
+          count: "Listo",
+          q: "",
+          opts: [],
+          next: "Ver mi camino",
+          d: [],
+          b: ["piso", "estructura", "edificio", "matas"],
+          sky: 4,
+          sun: 3,
+          light: true,
+          lit: true,
+          sign: true,
+        },
+      ];
+      const $ = (id) => document.getElementById(id);
+      const sim = $("sim");
+      const NS = "http://www.w3.org/2000/svg";
+      const make = (tag, attrs = {}) => {
+        const el = document.createElementNS(NS, tag);
+        for (const key in attrs) el.setAttribute(key, attrs[key]);
+        return el;
+      };
+      let k = 0,
+        later = 0;
+
+      /** El dibujo de una capa del plano, en sus dos tintas. */
+      function inks(name) {
+        const group = make("g");
+        for (const tone of ["menta", "verde"]) {
+          group.appendChild(
+            make("image", {
+              href: `l-${name}-${tone}.webp`,
+              width: 1024,
+              height: 1024,
+              class: `ink ink-${tone}`,
+            }),
+          );
+        }
+        return group;
+      }
+      async function build() {
+        const parts = await (await fetch("parts.json")).json();
+        // El piso: rectas de verdad. Cada línea va partida en tramos (a la vista, tras una mata, tras el edificio) que se
+        // dibujan seguidos, así que se ve como una sola raya.
+        for (const run of parts.piso.runs) {
+          const path = make("path", { d: run.d, pathLength: 1, class: run.k });
+          const start = (run.line / parts.piso.lines) * SPREAD.piso;
+          path.style.setProperty("--d", (start + run.t0 * LINE).toFixed(3) + "s");
+          path.style.setProperty("--t", Math.max(0.02, (run.t1 - run.t0) * LINE).toFixed(3) + "s");
+          $("floor").appendChild(path);
+        }
+        // Las matas y el edificio: su dibujo original y la máscara de trazos que lo va destapando.
+        for (const name of ["matas", "edificio"]) {
+          const strokes = parts[name];
+          const mask = make("mask", {
+            id: `m-${name}`,
+            maskUnits: "userSpaceOnUse",
+            x: 0,
+            y: 0,
+            width: 1024,
+            height: 1024,
+          });
+          const pen = make("g", { class: "mk", "data-part": name, "data-s": "none" });
+          strokes.forEach((stroke, i) => {
+            const path = make("path", { d: stroke.d, pathLength: 1 });
+            path.style.setProperty("--d", ((i / strokes.length) * SPREAD[name]).toFixed(2) + "s");
+            path.style.setProperty(
+              "--t",
+              Math.min(1.0, Math.max(0.35, stroke.len / 260)).toFixed(2) + "s",
+            );
+            pen.appendChild(path);
+          });
+          mask.appendChild(pen);
+          $("defs").appendChild(mask);
+
+          const part = make("g", { class: "part", "data-part": name, "data-s": "none" });
+          part.style.setProperty("--total", (SPREAD[name] + 1.0).toFixed(2) + "s");
+          if (name === "matas") part.style.setProperty("--fade", ".5s"); // se retiran mientras sube la imagen terminada
+          const reveal = inks(name);
+          reveal.setAttribute("mask", `url(#m-${name})`);
+          const full = inks(name);
+          full.setAttribute("class", "full");
+          part.append(reveal, full);
+          $("lines").appendChild(part);
+        }
+      }
+      /**
+       * Pone el nombre en el aviso y lo ajusta al tablero: grande si es corto, en dos renglones si es largo.
+       * `mode`: "live" mientras se escribe (solo se animan las letras nuevas), "reveal" para revelarlo
+       * entero letra por letra, o nada para dejarlo quieto.
+       */
+      let shown = "";
+      /** La ciudad que va en la bandera del local (la de la tercera pregunta; vacía si es otra). */
+      let signCity = "";
+      function sign(text, mode) {
+        const board = $("sign"),
+          label = $("signtext"),
+          sub = $("signsub");
+        // Debajo del nombre, más pequeño, «S.A.S.», como en el aviso de la app; la ciudad va en la bandera. En
+        // la revelación, los dos llegan cuando ya se prendió el nombre.
+        sub.textContent = text ? "S.A.S." : "";
+        const flag = $("flag");
+        flag.toggleAttribute("data-on", Boolean(text && signCity));
+        flag.toggleAttribute("data-anim", false);
+        $("flagtext").textContent = signCity;
+        if (mode === "reveal" && text && signCity) {
+          flag.style.setProperty("--after", `${text.length * 70 + 450}ms`);
+          void flag.offsetWidth;
+          flag.toggleAttribute("data-anim", true);
+        }
+        // El nombre de la ciudad se achica hasta caber en la tela (los hay largos: «San José del Guaviare»).
+        const cloth = flag.querySelector(".flag-cloth");
+        let flagSize = cloth.clientHeight * 0.34;
+        $("flagtext").style.fontSize = flagSize.toFixed(1) + "px";
+        while ($("flagtext").scrollWidth > cloth.clientWidth * 0.88 && flagSize > 4) {
+          flagSize *= 0.92;
+          $("flagtext").style.fontSize = flagSize.toFixed(1) + "px";
+        }
+        sub.style.fontSize = (board.clientHeight * 0.17).toFixed(1) + "px";
+        sub.toggleAttribute("data-reveal", false);
+        if (mode === "reveal" && sub.textContent) {
+          sub.style.setProperty("--after", `${text.length * 70 + 250}ms`);
+          void sub.offsetWidth;
+          sub.toggleAttribute("data-reveal", true);
+        }
+        const differs = [...text].findIndex((c, i) => c !== shown[i]);
+        const same = differs === -1 ? Math.min(text.length, shown.length) : differs;
+        label.textContent = "";
+        label.toggleAttribute("data-reveal", false);
+        let i = 0;
+        text.split(" ").forEach((word, w) => {
+          if (w) {
+            label.append(" ");
+            i++;
+          }
+          const box = document.createElement("span");
+          box.className = "w";
+          for (const c of word) {
+            const ch = document.createElement("span");
+            ch.className = "ch";
+            ch.textContent = c;
+            ch.style.setProperty("--i", i);
+            if (mode === "live" && i >= same) ch.toggleAttribute("data-new", true);
+            box.append(ch);
+            i++;
+          }
+          label.append(box);
+        });
+        shown = text;
+        if (mode === "reveal") {
+          void label.offsetWidth;
+          label.toggleAttribute("data-reveal", true);
+        }
+        if (!text) return;
+        const width = board.clientWidth * 0.9,
+          height = board.clientHeight * (sub.textContent ? 0.6 : 0.84);
+        const fits = () => label.offsetWidth <= width && label.offsetHeight <= height;
+        const search = (low, high) => {
+          for (let i = 0; i < 12; i++) {
+            const middle = (low + high) / 2;
+            label.style.fontSize = middle + "px";
+            if (fits()) low = middle;
+            else high = middle;
+          }
+          label.style.fontSize = low + "px";
+          return low;
+        };
+        label.style.whiteSpace = "nowrap";
+        label.style.maxWidth = "none";
+        const single = search(4, height * 0.66);
+        // Un nombre largo en un renglón queda diminuto: mejor en dos.
+        if (single < height * 0.36 && text.trim().includes(" ")) {
+          label.style.whiteSpace = "normal";
+          label.style.maxWidth = width + "px";
+          if (search(4, height * 0.47) < single) {
+            label.style.whiteSpace = "nowrap";
+            label.style.maxWidth = "none";
+            search(4, height * 0.66);
+          }
+        }
+      }
+
+      // Las cuatro preguntas, con sus opciones. Los textos salen de la app y de la portada de /empresas.
+      const ICON = {
+        user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+        users:
+          '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        wrench:
+          '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+        box: '<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+        food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+        more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+        pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+        compass:
+          '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/>',
+        check: '<path d="M20 6 9 17l-5-5"/>',
+      };
+      const svg = (name) =>
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
+      /** Las ciudades más comunes, a un toque; las demás, en la lista de municipios (DIVIPOLA del DANE). */
+      const CITIES = [
+        ["Medellín", "Antioquia"],
+        ["Bogotá", "Bogotá, D.C."],
+        ["Cali", "Valle del Cauca"],
+        ["Barranquilla", "Atlántico"],
+        ["Cartagena", "Bolívar"],
+        ["Bucaramanga", "Santander"],
+      ];
+      let towns = [];
+      fetch("municipios.json")
+        .then((r) => r.json())
+        .then((rows) => (towns = rows))
+        .catch(() => {});
+      let personName = "";
+      let cityOpen = false;
+      const plainText = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+      const firstName = () => personName.trim().split(/\s+/)[0] || "";
+      const QUESTIONS = [
+        {
+          key: "who",
+          label: "Con quién vas",
+          hint: "Sola, solo o con socios",
+          q: "¿Vas sola, solo o con socios?",
+          why: "Así sabemos si hay que repartir acciones y quién firma por la empresa.",
+          opts: [
+            {
+              v: "Sola o solo",
+              chip: "Una persona",
+              d: "Una persona es dueña de todo y decide.",
+              i: "user",
+            },
+            {
+              v: "Con socios",
+              chip: "Con socios",
+              d: "Dos o más personas ponen y deciden juntas.",
+              i: "users",
+            },
+          ],
+        },
+        {
+          key: "sell",
+          label: "Qué vas a vender",
+          hint: "Tu producto o servicio",
+          q: "¿Qué vas a vender?",
+          why: "Con esto encontramos tu actividad entre las 495 del registro.",
+          opts: [
+            {
+              v: "Servicios",
+              d: "Lo que haces por otros: asesorías, diseño, arreglos.",
+              i: "wrench",
+            },
+            { v: "Productos", d: "Lo que vendes: ropa, artesanías, tecnología.", i: "box" },
+            { v: "Comida", d: "Restaurante, café, panadería o domicilios.", i: "food" },
+            { v: "Otra cosa", d: "Nos cuentas y la buscamos por ti.", i: "more" },
+          ],
+        },
+        {
+          key: "city",
+          label: "En qué ciudad",
+          hint: "Tu ciudad o municipio",
+          q: "¿En qué ciudad va a estar?",
+          why: "La dirección define a qué cámara de comercio te toca ir.",
+          city: true,
+        },
+        {
+          key: "name",
+          label: "Cómo se va a llamar",
+          hint: "Lo buscamos por ti",
+          q: "¿Cómo se va a llamar?",
+          why: "El de la empresa lo buscamos en el registro público de las cámaras de comercio: míralo en el aviso mientras lo escribes.",
+          name: true,
+        },
+      ];
+      const PATH = [
+        ["Nombre", "Buscamos si está libre en el registro público de las cámaras de comercio."],
+        ["Actividad", "Cuentas qué va a hacer tu empresa y encontramos su actividad entre 495."],
+        ["Lugar", "El municipio, la dirección y si vas a atender público."],
+      ];
+      const answers = {};
+      let chipsShown = new Set();
+      const answerOf = (question) =>
+        question.name ? (company.trim() || EXAMPLE) + " S.A.S." : answers[question.key];
+
+      /** La lista de municipios que coinciden con lo escrito (sin importar tildes), con su departamento. */
+      function townList(text) {
+        const wanted = plainText(text.trim());
+        if (!wanted)
+          return '<li class="muni-empty">Escribe tu municipio: «Envigado», «Tunja», «Pasto»…</li>';
+        const found = towns
+          .filter(([, n, d]) => plainText(`${n} ${d}`).includes(wanted))
+          .slice(0, 4);
+        if (!found.length)
+          return '<li class="muni-empty">No encontramos ese municipio. Revisa cómo lo escribiste.</li>';
+        return found
+          .map(
+            ([, n, d]) =>
+              `<li><button class="muni" data-v="${n}"><b>${n}</b><span>${d}</span></button></li>`,
+          )
+          .join("");
+      }
+
+      function stepRow(question, index) {
+        const state = k > index + 1 ? "done" : k === index + 1 ? "now" : "next";
+        const dot = state === "done" ? svg("check") : index + 1;
+        const head =
+          state === "done" && k <= QUESTIONS.length
+            ? `<button class="step-row" data-go="${index + 1}"><span class="step-label">${question.label}</span><span class="step-answer">${answerOf(question)} <span class="step-edit">Cambiar</span></span></button>`
+            : `<div class="step-row"><span class="step-label">${question.label}</span>${state === "done" ? `<span class="step-answer">${answerOf(question)}</span>` : ""}</div>`;
+        let body = "";
+        if (state === "now") {
+          const cityOptions = () => {
+            const picked = answers.city;
+            const other = cityOpen || (picked && !CITIES.some(([n]) => n === picked));
+            const buttons = CITIES.map(
+              ([n, d]) =>
+                `<button class="choice city" data-v="${n}" aria-pressed="${picked === n}"><span><b>${n}</b><small>${d}</small></span></button>`,
+            ).join("");
+            const more = `<button class="choice city wide" data-v="__otra" aria-pressed="${other}"><span class="ico">${svg("compass")}</span><span><b>Otra ciudad o municipio</b><small>Búscalo entre los 1.122 de Colombia.</small></span></button>`;
+            const search = other
+              ? `<div class="muni-box"><label class="muni-field">${svg("pin")}<input id="townsearch" type="search" autocomplete="off" placeholder="Busca tu municipio" aria-label="Busca tu municipio" value="${picked && !CITIES.some(([n]) => n === picked) ? picked : ""}" /></label><ul class="muni-list" id="townlist">${townList(picked && !CITIES.some(([n]) => n === picked) ? picked : "")}</ul></div>`
+              : "";
+            if (other)
+              return `${search}<button class="back-cities" data-v="__main">← Ver las ciudades principales</button>`;
+            return `<div class="choices compact">${buttons}${more}</div>`;
+          };
+          const options = question.city
+            ? cityOptions()
+            : question.name
+              ? `<div class="two-names"><label class="field-k" for="person">Tu nombre</label><label class="namefield"><input id="person" type="text" maxlength="60" autocomplete="name" placeholder="Ej.: Camila Restrepo" /></label><label class="field-k" for="name">El nombre de tu empresa</label><label class="namefield"><input id="name" type="text" maxlength="42" autocomplete="off" spellcheck="false" placeholder="${EXAMPLE}" /><span>S.A.S.</span></label></div>`
+              : `<div class="choices">${question.opts
+                  .map(
+                    (o) =>
+                      `<button class="choice" data-v="${o.v}" aria-pressed="${answers[question.key] === o.v}"><span class="ico">${svg(o.i)}</span><span><b>${o.v}${o.soon ? '<span class="soon">Pronto</span>' : ""}</b><small>${o.d}</small></span></button>`,
+                  )
+                  .join("")}</div>`;
+          const q =
+            question.key === "who" && firstName()
+              ? `${firstName()}, ¿vas sola, solo o con socios?`
+              : question.q;
+          body = `<div class="step-body enter"><h2>${q}</h2><p class="why">${question.why}</p>${options}</div>`;
+        } else if (state === "next" && k === 0) {
+          body = `<p class="step-hint">${question.hint}</p>`;
+        }
+        return `<li class="step" data-state="${state}"><span class="dot">${dot}</span>${head}${body}</li>`;
+      }
+
+      function renderFlow() {
+        const question = QUESTIONS[k - 1];
+        const done = k === STEPS.length - 1;
+        let head;
+        if (k === 0)
+          head = `<div class="flow-head enter"><p class="eyebrow">Antes de empezar</p><h1>Hola. Aquí va a quedar tu empresa.</h1><p class="lead">Cuéntame cuatro cosas y la vamos levantando. Después te llevo de la mano, paso a paso, hasta que exista de verdad.</p></div>`;
+        else if (done)
+          head = `<div class="flow-head enter"><p class="eyebrow">Listo${firstName() ? `, ${firstName()}` : ""}</p><h1>${company.trim() || EXAMPLE} S.A.S. ya tiene dónde nacer.</h1></div>`;
+        else head = `<div class="flow-head"><p class="eyebrow">Pregunta ${k} de 4</p></div>`;
+        const list = `<ol class="steps">${QUESTIONS.map(stepRow).join("")}</ol>`;
+        const next = done
+          ? `<div class="next-up enter"><p><b>Lo que sigue: once pasos, del nombre al RUT.</b></p><ol class="path">${PATH.map(([n], i) => `<li><span>0${i + 1}</span>${n}</li>`).join("")}</ol></div>`
+          : "";
+        const ready = !question || (question.name ? personName.trim() : answers[question.key]);
+        const label =
+          k === 0
+            ? "Empezar paso a paso"
+            : done
+              ? "Ver mi camino"
+              : question.name
+                ? "Levantarla"
+                : "Continuar";
+        const note = k === 0 ? "<small>Sin cuenta. Toma dos minutos.</small>" : "";
+        const back = k === 0 ? "" : '<button class="btn ghost" id="back">Atrás</button>';
+        $("flow").toggleAttribute("data-done", done);
+        $("flow").dataset.k = k;
+        $("flow").innerHTML =
+          `${head}${list}${next}<div class="nav">${note}<div class="nav-buttons">${back}<button class="btn" id="next" ${ready ? "" : "disabled"}>${label}</button></div></div>`;
+        $("next").onclick = () => (done ? enterCamino() : go(1));
+        if ($("back")) $("back").onclick = () => go(-1);
+        const person = $("person");
+        if (person) {
+          person.value = personName;
+          person.oninput = () => {
+            personName = person.value.replace(/\s+/g, " ").trimStart();
+            $("next").disabled = !personName.trim();
+            renderCard();
+          };
+          person.onkeydown = (event) => {
+            if (event.key === "Enter") $("name").focus();
+          };
+          requestAnimationFrame(() => person.focus());
+        }
+        const town = $("townsearch");
+        if (town) {
+          town.oninput = () => ($("townlist").innerHTML = townList(town.value));
+          if (cityOpen) requestAnimationFrame(() => town.focus());
+        }
+        const field = $("name");
+        if (field) {
+          field.value = company;
+          field.oninput = () => {
+            company = field.value.replace(/\s+/g, " ").trimStart();
+            sign(company.trim(), "live");
+            renderCard();
+          };
+          field.onkeydown = (event) => {
+            if (event.key === "Enter" && personName.trim()) go(1);
+          };
+        }
+      }
+
+      function renderCard() {
+        $("cardname").textContent = `${company.trim() || (k >= 4 ? EXAMPLE : "Tu empresa")} S.A.S.`;
+        $("cardk").textContent = firstName()
+          ? `La cédula de la empresa de ${firstName()}`
+          : "La cédula de tu empresa";
+        const chips = QUESTIONS.filter((q) => !q.name && answers[q.key]).map((q) => {
+          if (q.city) return answers.city;
+          const opt = q.opts.find((o) => o.v === answers[q.key]);
+          return opt.chip || opt.v;
+        });
+        $("cardchips").innerHTML = chips.length
+          ? chips.map((c) => `<span ${chipsShown.has(c) ? "" : "data-new"}>${c}</span>`).join("")
+          : "<em>Se llena con tus respuestas</em>";
+        chipsShown = new Set(chips);
+      }
+
+      function show() {
+        const s = STEPS[k];
+        renderFlow();
+        renderCard();
+        const bars = [...$("meter").children];
+        bars.forEach((bar, i) => {
+          bar.toggleAttribute("data-on", i < k - 1 || k === STEPS.length - 1);
+          bar.toggleAttribute("data-now", i === k - 1 && k < STEPS.length - 1);
+        });
+        $("meterk").textContent =
+          k === 0
+            ? "Etapa 1 · Nacer"
+            : k === STEPS.length - 1
+              ? "Listo · Etapa 1"
+              : `Pregunta ${k} de 4`;
+        // Lo dibujado se acumula: todo lo de los pasos anteriores sigue trazado.
+        const drawn = new Set(STEPS.slice(0, k + 1).flatMap((step) => step.d));
+        const built = new Set(s.b);
+        for (const el of document.querySelectorAll(".floor, .part, .mk")) {
+          const name = el.dataset.part;
+          el.dataset.s = built.has(name) ? "built" : drawn.has(name) ? "drawn" : "none";
+        }
+        $("lines").toggleAttribute("data-matas", drawn.has("matas"));
+        $("lines").toggleAttribute("data-edificio", drawn.has("edificio"));
+        for (const piece of document.querySelectorAll(".piece"))
+          piece.toggleAttribute("data-on", built.has(piece.dataset.part));
+        for (const i of [1, 2, 4]) $("s" + i).toggleAttribute("data-on", s.sky === i);
+        sim.setAttribute("data-sun", s.sun || 0);
+        sim.toggleAttribute("data-light", !!s.light);
+        $("lit").toggleAttribute("data-on", !!s.lit);
+        $("pieces").toggleAttribute("data-lit", !!s.lit);
+        $("glow").toggleAttribute("data-on", !!s.lit);
+        clearTimeout(later);
+        company = company.trim();
+        if (s.name) sign(company);
+        else if (!s.sign) sign("");
+        else {
+          // Con el local ya prendido, el nombre se revela en el aviso; si no escribió nada, sale el de ejemplo.
+          sign("");
+          later = setTimeout(() => sign(company || EXAMPLE, "reveal"), 2300);
+        }
+      }
+      const go = (delta) => {
+        const n = Math.max(0, Math.min(STEPS.length - 1, k + delta));
+        if (n === k) return;
+        k = n;
+        show();
+      };
+      document.addEventListener("click", (e) => {
+        const muni = e.target.closest(".muni");
+        if (muni) {
+          answers.city = muni.dataset.v;
+          signCity = muni.dataset.v;
+          renderFlow();
+          renderCard();
+          clearTimeout(window.advance);
+          window.advance = setTimeout(() => go(1), 450);
+          return;
+        }
+        const choice = e.target.closest(".choice");
+        if (e.target.closest(".back-cities")) {
+          cityOpen = false;
+          if (answers.city && !CITIES.some(([n]) => n === answers.city)) {
+            answers.city = undefined;
+            signCity = "";
+          }
+          renderFlow();
+          renderCard();
+          return;
+        }
+        if (choice && choice.dataset.v === "__otra") {
+          cityOpen = true;
+          renderFlow();
+          return;
+        }
+        if (choice) {
+          answers[QUESTIONS[k - 1].key] = choice.dataset.v;
+          // La ciudad sale en la bandera del local.
+          if (QUESTIONS[k - 1].key === "city") {
+            signCity = choice.dataset.v;
+            cityOpen = false;
+          }
+          renderFlow();
+          renderCard();
+          // Escogida: se marca, y un instante después pasa a la siguiente.
+          clearTimeout(window.advance);
+          window.advance = setTimeout(() => go(1), 450);
+          return;
+        }
+        const row = e.target.closest("[data-go]");
+        if (row) {
+          k = Number(row.dataset.go);
+          show();
+        }
+      });
+      sim.addEventListener("pointermove", (e) => {
+        const r = sim.getBoundingClientRect();
+        sim.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+        sim.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      });
+      addEventListener("resize", () => sign($("signtext").textContent));
+
+      // «Ver mi camino»: guarda lo que respondió y abre la calle de su empresa (camino.html).
+      function enterCamino() {
+        try {
+          localStorage.setItem(
+            "meintly-prototipo",
+            JSON.stringify({
+              company: company.trim() || EXAMPLE,
+              person: personName,
+              city: signCity,
+              who: answers.who,
+              sell: answers.sell,
+            }),
+          );
+        } catch {}
+        location.href = "camino.html";
+      }
+
+      // ---------- Claro u oscuro: lo que escogió la persona o, si no, lo del sistema ----------
+      const savedTheme = (() => {
+        try {
+          return localStorage.getItem("meintly-tema");
+        } catch {
+          return null;
+        }
+      })();
+      const applyTheme = (theme) => document.documentElement.setAttribute("data-theme", theme);
+      applyTheme("dark");
+      $("theme").onclick = () => {
+        const next =
+          document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("meintly-tema", next);
+        } catch {}
+      };
+
+      // Primero se arma el plano en blanco; después sigue lo que le diga crear.html.
+      let ready = false;
+      let pending = null;
+      const apply = (m) => {
+        company = m.company || "";
+        signCity = m.city || "";
+        if (k === m.stage && STEPS[k].name) return sign(company.trim(), "live");
+        k = Math.max(0, Math.min(STEPS.length - 1, m.stage));
+        show();
+      };
+      addEventListener("message", (e) => {
+        const m = e.data;
+        if (!m || m.type !== "local") return;
+        if (ready) apply(m);
+        else pending = m;
+      });
+      build().then(() =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            ready = true;
+            if (pending) apply(pending);
+            else show();
+          }),
+        ),
+      );
+    </script>
+  </body>
+</html>
