@@ -1,6 +1,13 @@
 <!doctype html>
-<html lang="es">
-  <head><meta name="robots" content="noindex, nofollow" />
+<html lang="es" data-theme="dark" style="color-scheme: dark; background: transparent">
+  <head>
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html,
+      body {
+        background: transparent;
+      }
+    </style>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tu local · Meintly Empresas · Empieza tu empresa</title>
@@ -2438,8 +2445,14 @@
         company = m.company || "";
         signCity = m.city || "";
         if (k === m.stage && STEPS[k].name) return sign(company.trim(), "live");
+        const from = k;
         k = Math.max(0, Math.min(STEPS.length - 1, m.stage));
         show();
+        // Si el aviso ya tenía su nombre, al pagar se queda puesto: solo se prenden las luces.
+        if (from >= 4 && STEPS[k].sign && company) {
+          clearTimeout(later);
+          sign(company);
+        }
       };
       addEventListener("message", (e) => {
         const m = e.data;
@@ -2453,6 +2466,8 @@
             ready = true;
             if (pending) apply(pending);
             else show();
+            // Ya está dibujado: crear.html la muestra.
+            parent.postMessage({ type: "local-listo" }, "*");
           }),
         ),
       );
