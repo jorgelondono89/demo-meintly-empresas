@@ -1003,8 +1003,8 @@
         const SELLS = {
           serv: { t: "Servicios", s: "Diseño, asesorías, desarrollo", icon: '<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 13h16"/>' },
           prod: { t: "Productos", s: "En tienda o por internet", icon: '<path d="M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0"/>' },
-          food: { t: "Comida", s: "Restaurante, panadería, domicilios", icon: '<path d="M5 11h14a7 7 0 0 1-14 0zM9 4c0 2-1 2-1 4M12 4c0 2-1 2-1 4M15 4c0 2-1 2-1 4"/>' },
-          other: { t: "Otra cosa", s: "Adentro nos cuentas más", icon: '<path d="M12 4l2.4 5 5.6.6-4.2 3.8 1.2 5.6L12 16.3 7 19l1.2-5.6L4 9.6 9.6 9z"/>' },
+          food: { t: "Comida", s: "Restaurante, panadería", icon: '<path d="M5 11h14a7 7 0 0 1-14 0zM9 4c0 2-1 2-1 4M12 4c0 2-1 2-1 4M15 4c0 2-1 2-1 4"/>' },
+          other: { t: "Otra cosa", s: "Adentro nos cuentas", icon: '<path d="M12 4l2.4 5 5.6.6-4.2 3.8 1.2 5.6L12 16.3 7 19l1.2-5.6L4 9.6 9.6 9z"/>' },
         };
         const CITIES = ["Bogotá", "Medellín", "Cali", "Barranquilla"];
         const PLANS = [
@@ -1106,13 +1106,18 @@
             a.innerHTML = `<h2 tabindex="-1" id="ask-h">Buscando «${esc(d.company)}»…</h2><p class="lead">En el registro público de las cámaras de comercio de todo el país.</p><div class="progress" aria-hidden="true"><i></i></div>`;
           } else if (s === "result") {
             if (d.taken) {
-              const twins = [`${d.company} Cocina`, `${d.company} Express`, `Grupo ${d.company}`];
+              const twins = plain(d.company) === "arepas la mona" ? ["Arepas La Mona Cocina", "La Mona Arepería", "Mona Arepas Express"] : [`${d.company} Cocina`, `${d.company} Express`, `Grupo ${d.company}`];
               a.innerHTML = `<p class="no">Ya hay una empresa llamada «${esc(d.company)}».</p><h2 class="sr" tabindex="-1" id="ask-h">Ese nombre ya existe</h2>
                 <p class="lead">${esc(d.taken)}.</p><p class="label">Prueba con uno de estos</p>
                 <div class="chips">${twins.map((t) => `<button type="button" data-n="${esc(t)}">${esc(t)}</button>`).join("")}</div>
-                <button type="button" class="link" id="other">Escribir otro nombre</button>`;
+                <form id="f-other"><label class="label" for="i-other">O escribe otro</label>
+                  <div class="row" style="margin-top:8px"><input id="i-other" maxlength="34" autocomplete="off" placeholder="Otro nombre" /><button class="btn" type="submit">Buscar</button></div>
+                  <p class="err" id="err"></p></form>`;
               a.querySelectorAll("[data-n]").forEach((b) => b.addEventListener("click", () => search(b.dataset.n)));
-              $("other").addEventListener("click", () => show("name"));
+              $("f-other").addEventListener("submit", (e) => {
+                e.preventDefault();
+                search($("i-other").value);
+              });
             } else {
               a.innerHTML = `<p class="ok"><span aria-hidden="true">✓</span> ${esc(d.company)} está libre en el registro.</p><h2 class="sr" tabindex="-1" id="ask-h">El nombre está libre</h2>
                 <p class="lead">Ninguna empresa vigente tiene ese nombre. Es una búsqueda previa: quien decide es la Cámara de Comercio, y lo confirmamos otra vez en el trámite.</p>
@@ -1178,7 +1183,7 @@
                 <li data-s="done"><i aria-hidden="true">✓</i>Nos contaste tu empresa</li>
                 ${ROUTE.map((t, i) => (i === 0 ? `<li data-s="next"><i aria-hidden="true">3</i>${t}</li>` : `<li data-s="fog"><button type="button" data-fog><i aria-hidden="true">${i + 3}</i>${t}</button></li>`)).join("")}
               </ol>
-              <button type="button" class="btn" id="open">Abrir mi local</button>`;
+              <button type="button" class="btn" id="open">Seguir con ${esc(d.company.trim())}</button>`;
             a.querySelectorAll("[data-fog]").forEach((b) => b.addEventListener("click", openMuro));
             $("open").addEventListener("click", openMuro);
             // A los dos segundos, con el local listo pero apagado, salen los planes.
@@ -1230,15 +1235,15 @@
           document.documentElement.classList.add("muro");
           $("muro-in").innerHTML = `<button type="button" class="x" id="muro-x" aria-label="Cerrar">✕</button>
             <p class="k">Tu local está listo</p>
-            <h2 id="muro-h">Abre ${esc(d.company.trim())} S.A.S.</h2>
-            <p class="lead">Ya tiene nombre, piso, fachada y aviso. Para prender las luces y empezar con tus documentos, escoge cómo seguimos.</p>
+            <h2 id="muro-h">Sigamos con ${esc(d.company.trim())} S.A.S.</h2>
+            <p class="lead">Escoge cómo quieres seguir. Lo que cobra el Estado va aparte y te lo mostramos antes de pagar.</p>
             <div class="plans" role="radiogroup" aria-label="Tu plan">${PLANS.map((p) => `<button type="button" role="radio" class="plan" data-p="${p.key}" aria-checked="${p.key === d.plan}">
               <small>${p.rec ? "Recomendado" : "&nbsp;"}</small><b>${p.name}</b><em>${p.price}<span>IVA incluido, un solo pago</span></em>
               <ul>${p.has.map((h) => `<li>${h}</li>`).join("")}</ul></button>`).join("")}</div>
             <div class="two"><label class="fld">Tu correo<input id="m-mail" type="email" value="${DEMO_EMAIL}" /></label><label class="fld">Tu celular<input id="m-phone" inputmode="tel" placeholder="300 000 0000" /></label></div>
             <p class="err" id="m-err"></p>
-            <p class="fine">Lo que cobran la Cámara de Comercio y el Estado va aparte, y te lo mostramos antes de pagarlo. Pagas por PSE, con tarjeta o con Nequi.</p>
-            <button type="button" class="pay" id="m-pay">Pagar y abrir mi local</button>
+            <p class="fine">Pagas por PSE, con tarjeta o con Nequi.</p>
+            <button type="button" class="pay" id="m-pay">Pagar y seguir</button>
             <button type="button" class="later" id="m-later">Guardar mi ruta y decidir después</button>`;
           $("muro-in").querySelectorAll("[data-p]").forEach((b) =>
             b.addEventListener("click", () => {
